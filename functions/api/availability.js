@@ -156,8 +156,11 @@ export async function onRequestGet(context) {
         timeZone: "Europe/Berlin"
       });
 
-      const standardTimes =
-        NORMAL_TIMES[weekday] || [];
+            const standardTimes =
+        date >= "2027-02-01" &&
+        ["Dienstag", "Mittwoch", "Donnerstag"].includes(weekday)
+          ? ["15:00", "16:30", "18:00"]
+          : NORMAL_TIMES[weekday] || [];
 
       // Bestehende Calendly-Sonderzeiten zusätzlich behalten
       const legacyResult = await env.DB
@@ -189,11 +192,15 @@ export async function onRequestGet(context) {
         capacity: DEFAULT_CAPACITY
       }));
     }
-    const slots = slotDefinitions
+        const slots = slotDefinitions
       .filter(slot => {
+        if (date < "2027-02-01") return true;
         const day = new Date(`${date}T12:00:00Z`).getUTCDay();
-        return !(date >= "2027-02-01" &&
-          day >= 1 && day <= 5 && slot.time < "15:00");
+        if (day === 1) return false;
+        if (day >= 2 && day <= 4) {
+          return ["15:00", "16:30", "18:00"].includes(slot.time);
+        }
+        return true;
       })
       .map(slot => {
         const blocked =
