@@ -156,11 +156,14 @@ export async function onRequestGet(context) {
         timeZone: "Europe/Berlin"
       });
 
-            const standardTimes =
-        date >= "2027-02-01" &&
-        ["Dienstag", "Mittwoch", "Donnerstag"].includes(weekday)
-          ? ["15:00", "16:30", "18:00"]
-          : NORMAL_TIMES[weekday] || [];
+              const standardTimes =
+        date < "2027-02-01"
+          ? NORMAL_TIMES[weekday] || []
+          : weekday === "Freitag"
+            ? ["13:00", "14:30", "16:00", "17:30"]
+            : ["Dienstag", "Mittwoch", "Donnerstag"].includes(weekday)
+              ? ["15:00", "16:30", "18:00"]
+              : NORMAL_TIMES[weekday] || [];
 
       // Bestehende Calendly-Sonderzeiten zusätzlich behalten
       const legacyResult = await env.DB
@@ -189,10 +192,7 @@ export async function onRequestGet(context) {
 
       slotDefinitions = allTimes.map(time => ({
         time,
-        capacity: DEFAULT_CAPACITY
-      }));
-    }
-        const slots = slotDefinitions
+            const slots = slotDefinitions
       .filter(slot => {
         if (date < "2027-02-01") return true;
         const day = new Date(`${date}T12:00:00Z`).getUTCDay();
@@ -200,6 +200,11 @@ export async function onRequestGet(context) {
         if (day >= 2 && day <= 4) {
           return ["15:00", "16:30", "18:00"].includes(slot.time);
         }
+        if (day === 5) {
+          return ["13:00", "14:30", "16:00", "17:30"].includes(slot.time);
+        }
+        return true;
+      })
         return true;
       })
       .map(slot => {
