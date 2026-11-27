@@ -203,7 +203,13 @@ export async function onRequestPost(context) {
         }
       );
 
-      const standardAllowed = (NORMAL_TIMES[weekday] || []).includes(time);
+        const standardTimes =
+        date >= "2027-02-01" &&
+        ["Dienstag", "Mittwoch", "Donnerstag"].includes(weekday)
+          ? ["15:00", "16:30", "18:00"]
+          : NORMAL_TIMES[weekday] || [];
+
+      const standardAllowed = standardTimes.includes(time);
 
       // Alte Calendly-Sonderzeiten bleiben ebenfalls buchbar
       const legacySlot = await env.DB
