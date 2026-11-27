@@ -203,11 +203,14 @@ export async function onRequestPost(context) {
         }
       );
 
-        const standardTimes =
-        date >= "2027-02-01" &&
-        ["Dienstag", "Mittwoch", "Donnerstag"].includes(weekday)
-          ? ["15:00", "16:30", "18:00"]
-          : NORMAL_TIMES[weekday] || [];
+            const standardTimes =
+        date < "2027-02-01"
+          ? NORMAL_TIMES[weekday] || []
+          : weekday === "Freitag"
+            ? ["13:00", "14:30", "16:00", "17:30"]
+            : ["Dienstag", "Mittwoch", "Donnerstag"].includes(weekday)
+              ? ["15:00", "16:30", "18:00"]
+              : NORMAL_TIMES[weekday] || [];
 
       const standardAllowed = standardTimes.includes(time);
 
