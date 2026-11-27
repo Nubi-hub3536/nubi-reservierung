@@ -225,7 +225,11 @@ export async function onRequestPost(context) {
       }
     }
 
-    if (!slotAllowed) {
+    const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+const beforeOpening = date >= "2027-02-01" &&
+  day >= 1 && day <= 5 && time < "15:00";
+
+if (!slotAllowed || beforeOpening) {
       return json(
         { error: "Diese Uhrzeit ist an diesem Tag nicht verfügbar." },
         409
