@@ -190,9 +190,13 @@ export async function onRequestGet(context) {
         ])
       ].sort();
 
-      slotDefinitions = allTimes.map(time => ({
+          slotDefinitions = allTimes.map(time => ({
         time,
-            const slots = slotDefinitions
+        capacity: DEFAULT_CAPACITY
+      }));
+    }
+
+    const slots = slotDefinitions
       .filter(slot => {
         if (date < "2027-02-01") return true;
         const day = new Date(`${date}T12:00:00Z`).getUTCDay();
@@ -203,8 +207,6 @@ export async function onRequestGet(context) {
         if (day === 5) {
           return ["13:00", "14:30", "16:00", "17:30"].includes(slot.time);
         }
-        return true;
-      })
         return true;
       })
       .map(slot => {
