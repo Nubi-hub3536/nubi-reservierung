@@ -190,6 +190,11 @@ export async function onRequestGet(context) {
       }));
     }
     const slots = slotDefinitions
+      .filter(slot => {
+        const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+        return !(date >= "2027-02-01" &&
+          day >= 1 && day <= 5 && slot.time < "15:00");
+      })
       .map(slot => {
         const blocked =
           blockedMap[slot.time] || 0;
