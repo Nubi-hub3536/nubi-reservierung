@@ -208,7 +208,7 @@ export async function onRequestPost(context) {
           ? NORMAL_TIMES[weekday] || []
           : weekday === "Freitag"
             ? ["13:00", "14:30", "16:00", "17:30"]
-            : ["Dienstag", "Mittwoch", "Donnerstag"].includes(weekday)
+                        : ["Montag", "Dienstag", "Mittwoch", "Donnerstag"].includes(weekday)
               ? ["15:00", "16:30", "18:00"]
               : NORMAL_TIMES[weekday] || [];
 
@@ -236,8 +236,7 @@ export async function onRequestPost(context) {
 
         const day = new Date(`${date}T12:00:00Z`).getUTCDay();
     const outsideNewSchedule = date >= "2027-02-01" &&
-      (day === 1 ||
-        (day >= 2 && day <= 4 &&
+            ((day >= 1 && day <= 4 &&
           !["15:00", "16:30", "18:00"].includes(time)) ||
         (day === 5 &&
           !["13:00", "14:30", "16:00", "17:30"].includes(time)));
