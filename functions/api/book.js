@@ -96,7 +96,7 @@ export async function onRequestPost(context) {
       );
     }
 
-    if (!cashConfirmed || !phoneChecked || !safetyConfirmed) {
+    if (!cashConfirmed || !safetyConfirmed)  {
       return json(
         { error: "Bitte alle Pflichtbestätigungen akzeptieren." },
         400
