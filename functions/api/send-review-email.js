@@ -155,11 +155,15 @@ if (nowLocal < sendAfter) {
             und ganz viel Freude an deinem selbst gestalteten Unikat. ✨
           </p>
 <p>
-  <strong>So trocknet dein Unikat am besten:</strong><br>
-  Wenn du mit Kleber gearbeitet hast, lass den Deckel der Verpackung zu Hause
-  mindestens zwei Tage (48 Stunden) offen. So kann der Kleber besser trocknen.
-  Prüfe vor dem ersten Gebrauch, ob er vollständig trocken ist.
-  Falls er noch weich oder klebrig ist, lass den Deckel noch ein paar Tage offen
+  <strong>So trocknet dein Unikat am besten</strong><br>
+  Wenn du dein Unikat mit Sahnekleber gestaltet hast, braucht der Kleber
+  mindestens zwei Tage (48 Stunden) zum Trocknen. Lass den Deckel der
+  Verpackung in dieser Zeit zu Hause offen, damit der Kleber gut trocknen kann.
+</p>
+
+<p>
+  Prüfe vor dem ersten Gebrauch, ob der Kleber vollständig trocken ist.
+  Ist er noch weich oder klebrig, lass den Deckel noch ein paar Tage offen
   und prüfe danach erneut.
 </p>
           <p>
