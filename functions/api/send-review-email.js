@@ -154,7 +154,14 @@ if (nowLocal < sendAfter) {
             Wir hoffen, du hattest eine tolle kreative Zeit bei Nubi Mainz
             und ganz viel Freude an deinem selbst gestalteten Unikat. ✨
           </p>
-
+<p>
+  <strong>So trocknet dein Unikat am besten:</strong><br>
+  Wenn du mit Kleber gearbeitet hast, lass den Deckel der Verpackung zu Hause
+  mindestens zwei Tage (48 Stunden) offen. So kann der Kleber besser trocknen.
+  Prüfe vor dem ersten Gebrauch, ob er vollständig trocken ist.
+  Falls er noch weich oder klebrig ist, lass den Deckel noch ein paar Tage offen
+  und prüfe danach erneut.
+</p>
           <p>
             Wenn es dir bei uns gefallen hat, würden wir uns sehr über
             eine Google-Bewertung freuen.
