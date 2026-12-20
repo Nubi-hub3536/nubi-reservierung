@@ -623,22 +623,7 @@ function loadDefaultRows() {
     if (day >= 1 && day <= 4) {
       times = ["15:00", "16:30", "18:00"];
     } else if (day === 5) {
-      times = ["13:00", "14:30", "16:00", "17:30"];
-    }
-  }
-
-  const container =
-    document.getElementById("customSlots");
-
-  container.innerHTML = "";
-
-  if (times.length === 0) {
-    addSlotRow("", 8);
-    return;
-  }
-
-  for (const time of times) {
-    addSlotRow(time, 8);
+            times = ["13:00", "15:00", 
   }
 }
 
