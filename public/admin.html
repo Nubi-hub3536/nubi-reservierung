@@ -1310,5 +1310,96 @@ async function cancelAdminBooking(id, name) {
 }
 </script>
 
-</body>
+<script>
+(() => {
+  const dateInput = document.getElementById("date");
+  const adminCard = dateInput.closest(".card");
+  const overview = document.createElement("section");
+
+  overview.className = "card";
+  overview.innerHTML = `
+    <h2>Monatsübersicht</h2>
+    <label for="overviewMonth">Monat auswählen</label>
+    <input id="overviewMonth" type="month">
+    <button id="loadOverview" type="button" class="primary">
+      Monat anzeigen
+    </button>
+    <p id="overviewMessage" role="status"></p>
+    <div id="overviewDays"></div>
+  `;
+  adminCard.after(overview);
+
+  const monthInput = document.getElementById("overviewMonth");
+  const message = document.getElementById("overviewMessage");
+  const days = document.getElementById("overviewDays");
+  const labels = {
+    free: "Frei",
+    partial: "Teilweise belegt",
+    full: "Voll",
+    closed: "Gesperrt"
+  };
+  const dayFormat = new Intl.DateTimeFormat("de-DE", {
+    weekday: "short", day: "2-digit", month: "2-digit", timeZone: "UTC"
+  });
+
+  monthInput.value = new Intl.DateTimeFormat("sv-SE", {
+    year: "numeric", month: "2-digit", timeZone: "Europe/Berlin"
+  }).format(new Date());
+
+  let loadNumber = 0;
+  document.getElementById("loadOverview").addEventListener("click", async () => {
+    const month = monthInput.value;
+    if (!/^\d{4}-\d{2}$/.test(month)) {
+      message.textContent = "Bitte einen Monat auswählen.";
+      return;
+    }
+
+    const currentLoad = ++loadNumber;
+    const [year, monthNumber] = month.split("-").map(Number);
+    const count = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+    let errors = 0;
+    days.replaceChildren();
+    message.textContent = "Monat wird geladen …";
+
+    for (let first = 1; first <= count; first += 5) {
+      const dates = Array.from({ length: Math.min(5, count - first + 1) },
+        (_, index) => `${month}-${String(first + index).padStart(2, "0")}`);
+
+      const results = await Promise.all(dates.map(async date => {
+        try {
+          const response = await fetch(`/api/availability?date=${date}`, {
+            cache: "no-store"
+          });
+          if (!response.ok) return null;
+          const data = await response.json();
+          return data.closed === true ? "closed" : data.dayStatus;
+        } catch {
+          return null;
+        }
+      }));
+
+      if (currentLoad !== loadNumber) return;
+
+      dates.forEach((date, index) => {
+        const label = labels[results[index]];
+        if (!label) errors++;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "primary";
+        button.textContent = `${dayFormat.format(new Date(`${date}T12:00Z`))} · ${label || "Status nicht verfügbar"}`;
+        button.addEventListener("click", () => {
+          dateInput.value = date;
+          dateChanged();
+          dateInput.scrollIntoView({ block: "center" });
+        });
+        days.append(button);
+      });
+    }
+
+    message.textContent = errors
+      ? `${errors} Tage konnten nicht geladen werden. Du kannst den Monat erneut anzeigen.`
+      : "Tippe auf einen Tag, um ihn in der Terminverwaltung zu öffnen.";
+  });
+})();
+</script></body>
 </html>
