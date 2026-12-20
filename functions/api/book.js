@@ -336,7 +336,7 @@ export async function onRequestPost(context) {
 
     await syncNubiCalendar(env, {
       id,
-      name,
+      name: `${name} [Bewertungslink: ${reviewLabel}]`,
       date,
       time,
       persons,
