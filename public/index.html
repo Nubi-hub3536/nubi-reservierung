@@ -618,5 +618,61 @@ l<!DOCTYPE html>
     }
 
     const currentLoad = ++loadNumber;
-    const [year, monthNumber] = month.split("-").map(Number);</body>
+        const [year, monthNumber] = month.split("-").map(Number);
+    const count = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+    const dates = Array.from({ length: count }, (_, i) =>
+      `${month}-${String(i + 1).padStart(2, "0")}`
+    ).filter(date => date >= dateField.min);
+
+    days.replaceChildren();
+    message.textContent = "Verfügbarkeit wird geladen …";
+    let errors = 0;
+    let availableDays = 0;
+
+    for (let i = 0; i < dates.length; i += 5) {
+      const batch = dates.slice(i, i + 5);
+      const results = await Promise.all(batch.map(async date => {
+        try {
+          const response = await fetch(`/api/availability?date=${date}`, {
+            cache: "no-store"
+          });
+          if (!response.ok) return null;
+          const data = await response.json();
+          return data.closed === true ? "closed" : data.dayStatus;
+        } catch {
+          return null;
+        }
+      }));
+
+      if (currentLoad !== loadNumber) return;
+
+      batch.forEach((date, index) => {
+        const status = results[index];
+        const available = status === "free" || status === "partial";
+        if (!labels[status]) errors++;
+        if (available) availableDays++;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.disabled = !available;
+        button.textContent = `${dateLabel.format(new Date(`${date}T12:00Z`))} · ${labels[status] || "Nicht verfügbar"}`;
+        button.addEventListener("click", () => {
+          dateField.value = date;
+          dateField.dispatchEvent(new Event("change", { bubbles: true }));
+          dateField.scrollIntoView({ block: "start" });
+        });
+        days.append(button);
+      });
+    }
+
+    message.textContent = errors
+      ? "Für einige Tage konnte die Verfügbarkeit nicht geladen werden."
+      : availableDays
+        ? "Tippe auf einen verfügbaren Tag, um die Uhrzeiten zu sehen."
+        : "Für diesen Monat gibt es keine buchbaren Termine.";
+  });
+})();
+</script>
+</body>
+</html>
 </html>
