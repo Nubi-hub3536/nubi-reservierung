@@ -373,7 +373,13 @@ export async function onRequestPost(context) {
         </a>
       </p>
       <p>
-        Wir freuen uns auf dich! 💕<br>
+             ${reviewConsent === "yes" ? `
+        <p>
+          <a href="https://nubi-reservierung.pages.dev/api/review-consent?id=${encodeURIComponent(id)}">
+            Bewertungslink abbestellen
+          </a>
+        </p>
+      ` : ""}  Wir freuen uns auf dich! 💕<br>
         Nubi Mainz
       </p>
     `;
