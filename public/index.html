@@ -638,13 +638,16 @@ l<!DOCTYPE html>
           });
           if (!response.ok) return null;
           const data = await response.json();
-          return data.closed === true ? "closed" : data.dayStatus;
+                    return {
+            status: data.closed === true ? "closed" : data.dayStatus,
+            remaining: (data.times || []).reduce((sum, slot) => sum + slot.remaining, 0)
+          };
         } catch {
           return null;
         }
       }));
 
-      if (currentLoad !== loadNumber) return;
+            const { status, remaining } = results[index] || {};
 
       batch.forEach((date, index) => {
         const status = results[index];
@@ -652,7 +655,8 @@ l<!DOCTYPE html>
         if (!labels[status]) errors++;
         if (available) availableDays++;
 
-        const button = document.createElement("button");
+                const text = status === "partial" ? `${remaining} ${remaining === 1 ? "Platz" : "Plätze"} frei` : labels[status] || "Nicht verfügbar";
+        button.textContent = `${dateLabel.format(new Date(`${date}T12:00Z`))} · ${text}`;
         button.type = "button";
         button.disabled = !available;
         button.textContent = `${dateLabel.format(new Date(`${date}T12:00Z`))} · ${labels[status] || "Nicht verfügbar"}`;
