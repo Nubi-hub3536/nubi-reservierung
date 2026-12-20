@@ -241,7 +241,7 @@ export async function onRequestPost(context) {
         (day === 5 &&
           !["13:00", "14:30", "16:00", "17:30"].includes(time)));
 
-    if (!slotAllowed || outsideNewSchedule) {
+    if (!slotAllowed || (!hasCustomSlots && outsideNewSchedule)) {
       return json(
         { error: "Diese Uhrzeit ist an diesem Tag nicht verfügbar." },
         409
