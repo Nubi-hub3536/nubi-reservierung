@@ -123,7 +123,7 @@ export async function onRequestGet(context) {
         currentMinute
       );
 
-      const sendAfter = appointmentLocal + (90 + 180) * 60 * 1000;
+            const sendAfter = appointmentLocal + (90 + 360) * 60 * 1000;
 
       if (nowLocal < sendAfter) {
         continue;
