@@ -658,7 +658,7 @@ l<!DOCTYPE html>
         const button = document.createElement("button");
         button.type = "button";
         button.disabled = !available;
-        const text = status === "partial"
+                const text = available
           ? `${remaining} ${remaining === 1 ? "Platz" : "Plätze"} frei`
           : labels[status] || "Nicht verfügbar";
         button.textContent = `${dateLabel.format(new Date(`${date}T12:00Z`))} · ${text}`;
