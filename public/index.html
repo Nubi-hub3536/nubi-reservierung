@@ -662,7 +662,7 @@ l<!DOCTYPE html>
           ? `${remaining} ${remaining === 1 ? "Platz" : "Plätze"} frei`
           : labels[status] || "Nicht verfügbar";
         button.textContent = `${dateLabel.format(new Date(`${date}T12:00Z`))} · ${text}`;
-          dateField.value = date;
+               button.addEventListener("click", () => {   dateField.value = date;
           dateField.dispatchEvent(new Event("change", { bubbles: true }));
           dateField.scrollIntoView({ block: "start" });
         });
