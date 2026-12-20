@@ -647,20 +647,21 @@ l<!DOCTYPE html>
         }
       }));
 
-            const { status, remaining } = results[index] || {};
+                if (currentLoad !== loadNumber) return;
 
       batch.forEach((date, index) => {
-        const status = results[index];
+        const { status, remaining } = results[index] || {};
         const available = status === "free" || status === "partial";
         if (!labels[status]) errors++;
         if (available) availableDays++;
 
-                const text = status === "partial" ? `${remaining} ${remaining === 1 ? "Platz" : "Plätze"} frei` : labels[status] || "Nicht verfügbar";
-        button.textContent = `${dateLabel.format(new Date(`${date}T12:00Z`))} · ${text}`;
+        const button = document.createElement("button");
         button.type = "button";
         button.disabled = !available;
-        button.textContent = `${dateLabel.format(new Date(`${date}T12:00Z`))} · ${labels[status] || "Nicht verfügbar"}`;
-        button.addEventListener("click", () => {
+        const text = status === "partial"
+          ? `${remaining} ${remaining === 1 ? "Platz" : "Plätze"} frei`
+          : labels[status] || "Nicht verfügbar";
+        button.textContent = `${dateLabel.format(new Date(`${date}T12:00Z`))} · ${text}`;
           dateField.value = date;
           dateField.dispatchEvent(new Event("change", { bubbles: true }));
           dateField.scrollIntoView({ block: "start" });
