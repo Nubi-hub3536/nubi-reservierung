@@ -198,7 +198,7 @@ export async function onRequestGet(context) {
 
     const slots = slotDefinitions
       .filter(slot => {
-        if (date < "2027-02-01") return true;
+        if (customSlots.length > 0 || date < "2027-02-01") return true;
         const day = new Date(`${date}T12:00:00Z`).getUTCDay();
                 if (day >= 1 && day <= 4) {
           return ["15:00", "16:30", "18:00"].includes(slot.time);
