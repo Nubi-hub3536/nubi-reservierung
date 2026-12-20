@@ -7,7 +7,7 @@ function json(data, status = 200) {
   });
 }
 
-async function sendEmail(env, to, subject, html) {
+async function sendEmail(env, to, subject, html, idempotencyKey) {
   if (!env.RESEND_API_KEY) {
     throw new Error("RESEND_API_KEY fehlt.");
   }
@@ -15,7 +15,8 @@ async function sendEmail(env, to, subject, html) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
@@ -57,7 +58,59 @@ export async function onRequestGet(context) {
 
     const berlinNow = formatter.format(now);
     const [today, currentTime] = berlinNow.split(" ");
+    const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86400000)
+      .toISOString().slice(0, 10);
 
+    const reminderBookings = await env.DB.prepare(`
+      SELECT id, email, date, time
+      FROM bookings
+      WHERE status = 'Bestätigt'
+        AND reminder_sent_at IS NULL
+        AND email IS NOT NULL AND email != ''
+        AND date BETWEEN ? AND ?
+    `).bind(today, tomorrow).all();
+
+    const berlinOffset = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Berlin",
+      timeZoneName: "longOffset"
+    });
+
+    for (const booking of reminderBookings.results || []) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(booking.date) ||
+          !/^\d{2}:\d{2}$/.test(booking.time)) continue;
+
+      const localTime = `${booking.date}T${booking.time}:00`;
+      const offset = berlinOffset.formatToParts(new Date(`${localTime}Z`))
+        .find(part => part.type === "timeZoneName").value.replace("GMT", "");
+      const start = Date.parse(`${localTime}${offset}`);
+      const hoursUntil = (start - now.getTime()) / 3600000;
+      if (!(hoursUntil > 22 && hoursUntil <= 24)) continue;
+
+      const confirmed = await env.DB.prepare(`
+        SELECT id FROM bookings
+        WHERE id = ? AND status = 'Bestätigt' AND reminder_sent_at IS NULL
+      `).bind(booking.id).first();
+      if (!confirmed) continue;
+
+      const [year, month, day] = booking.date.split("-");
+      try {
+        await sendEmail(
+          env,
+          booking.email,
+          "Erinnerung an deinen Termin bei Nubi Mainz",
+          `<p>Wir freuen uns auf deinen Besuch bei Nubi Mainz!</p>
+           <p><strong>Dein Termin:</strong> ${day}.${month}.${year} um ${booking.time} Uhr.</p>`,
+          `nubi-reminder/${booking.id}`
+        );
+
+        await env.DB.prepare(`
+          UPDATE bookings SET reminder_sent_at = CURRENT_TIMESTAMP
+          WHERE id = ? AND reminder_sent_at IS NULL
+        `).bind(booking.id).run();
+      } catch {
+        console.error("NUBI-Terminerinnerung konnte nicht abgeschlossen werden.");
+      }
+    }
     await env.DB.prepare(`
       CREATE TABLE IF NOT EXISTS review_email_state (
         key TEXT PRIMARY KEY,
