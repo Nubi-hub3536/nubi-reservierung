@@ -574,5 +574,49 @@ l<!DOCTYPE html>
   });
 </script>
 
-</body>
+<script>
+(() => {
+  const dateField = document.getElementById("date");
+  const calendar = document.createElement("section");
+
+  calendar.innerHTML = `
+    <h2>Freie Termine im Überblick</h2>
+    <label for="customerMonth">Monat auswählen</label>
+    <input id="customerMonth" type="month">
+    <button id="customerMonthLoad" type="button">Monat anzeigen</button>
+    <p id="customerMonthMessage" role="status"></p>
+    <div id="customerMonthDays"
+         style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:16px">
+    </div>
+  `;
+  dateField.labels[0].before(calendar);
+
+  const monthInput = document.getElementById("customerMonth");
+  const loadButton = document.getElementById("customerMonthLoad");
+  const message = document.getElementById("customerMonthMessage");
+  const days = document.getElementById("customerMonthDays");
+
+  const labels = {
+    free: "Frei",
+    partial: "Teilweise belegt",
+    full: "Voll",
+    closed: "Gesperrt"
+  };
+  const dateLabel = new Intl.DateTimeFormat("de-DE", {
+    weekday: "short", day: "2-digit", month: "2-digit", timeZone: "UTC"
+  });
+
+  monthInput.min = dateField.min.slice(0, 7);
+  monthInput.value = monthInput.min;
+  let loadNumber = 0;
+
+  loadButton.addEventListener("click", async () => {
+    const month = monthInput.value;
+    if (!/^\d{4}-\d{2}$/.test(month) || month < monthInput.min) {
+      message.textContent = "Bitte wähle den aktuellen oder einen späteren Monat.";
+      return;
+    }
+
+    const currentLoad = ++loadNumber;
+    const [year, monthNumber] = month.split("-").map(Number);</body>
 </html>
