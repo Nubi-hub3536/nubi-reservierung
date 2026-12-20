@@ -282,7 +282,7 @@ l<!DOCTYPE html>
 
     <form id="bookingForm">
 
-      <label for="date">Datum *</label>
+      <label for="date">Dein Wunschtag *</label>
       <input id="date" type="date" required>
 
       <label>Uhrzeit *</label>
@@ -580,10 +580,10 @@ l<!DOCTYPE html>
   const calendar = document.createElement("section");
 
   calendar.innerHTML = `
-    <h2>Freie Termine im Überblick</h2>
-    <label for="customerMonth">Monat auswählen</label>
+    <h2>Freie Plätze im Monatsüberblick</h2>
+    <label for="customerMonth">Für welchen Monat suchst du einen Termin?</label>
     <input id="customerMonth" type="month">
-    <button id="customerMonthLoad" type="button">Monat anzeigen</button>
+    <button id="customerMonthLoad" type="button">Freie Tage anzeigen</button>
     <p id="customerMonthMessage" role="status"></p>
     <div id="customerMonthDays"
          style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:16px">
