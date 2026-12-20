@@ -146,7 +146,7 @@ export async function onRequestPost(context) {
       );
     }
 
-    let capacity = DEFAULT_CAPACITY;
+    let capacity = date >= "2027-02-01" ? 10 : DEFAULT_CAPACITY;
     let slotAllowed = false;
 
     // Gibt es eigene Admin-Zeiten für diesen Tag?
@@ -207,7 +207,7 @@ export async function onRequestPost(context) {
         date < "2027-02-01"
           ? NORMAL_TIMES[weekday] || []
           : weekday === "Freitag"
-            ? ["13:00", "14:30", "16:00", "17:30"]
+            ["13:00", "15:00", "17:00"].
                         : ["Montag", "Dienstag", "Mittwoch", "Donnerstag"].includes(weekday)
               ? ["15:00", "16:30", "18:00"]
               : NORMAL_TIMES[weekday] || [];
@@ -230,7 +230,7 @@ export async function onRequestPost(context) {
 
       if (standardAllowed || legacyAllowed) {
         slotAllowed = true;
-        capacity = DEFAULT_CAPACITY;
+        
       }
     }
 
@@ -239,7 +239,7 @@ export async function onRequestPost(context) {
             ((day >= 1 && day <= 4 &&
           !["15:00", "16:30", "18:00"].includes(time)) ||
         (day === 5 &&
-          !["13:00", "14:30", "16:00", "17:30"].includes(time)));
+          ["13:00", "15:00", "17:00"].
 
     if (!slotAllowed || (!hasCustomSlots && outsideNewSchedule)) {
       return json(
