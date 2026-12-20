@@ -615,13 +615,17 @@ function loadDefaultRows() {
 
   if (!date) return;
 
-  const dateObject =
-    new Date(`${date}T12:00:00`);
+    const day = new Date(`${date}T12:00:00Z`).getUTCDay();
 
-  const day = dateObject.getDay();
+  let times = DEFAULT_TIMES[day] || [];
 
-  const times =
-    DEFAULT_TIMES[day] || [];
+  if (date >= "2027-02-01") {
+    if (day >= 1 && day <= 4) {
+      times = ["15:00", "16:30", "18:00"];
+    } else if (day === 5) {
+      times = ["13:00", "14:30", "16:00", "17:30"];
+    }
+  }
 
   const container =
     document.getElementById("customSlots");
