@@ -290,7 +290,10 @@ export async function onRequestPost(context) {
       );
     }
 
-    const id = crypto.randomUUID();
+            const id = crypto.randomUUID();
+    const reviewConsent = body.reviewConsent === true ? "yes"
+      : body.reviewConsent === false ? "no"
+      : null;
 
     await env.DB
       .prepare(`
@@ -306,9 +309,10 @@ export async function onRequestPost(context) {
           cash_confirmed,
           phone_checked,
           safety_confirmed,
+          review_consent,
           status
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Bestätigt')
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Bestätigt')
       `)
       .bind(
         id,
@@ -321,9 +325,14 @@ export async function onRequestPost(context) {
         note,
         cashConfirmed ? 1 : 0,
         phoneChecked ? 1 : 0,
-        safetyConfirmed ? 1 : 0
+        safetyConfirmed ? 1 : 0,
+        reviewConsent
       )
       .run();
+
+    const reviewLabel = reviewConsent === "yes" ? "Ja"
+      : reviewConsent === "no" ? "Nein"
+      : "Nicht erfasst";
 
     await syncNubiCalendar(env, {
       id,
@@ -331,7 +340,7 @@ export async function onRequestPost(context) {
       date,
       time,
       persons,
-      note
+      note: [note, `Bewertungslink: ${reviewLabel}`].filter(Boolean).join("\n")
     }, "create");
 
     const cancelUrl =
