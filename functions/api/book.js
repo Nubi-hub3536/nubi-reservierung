@@ -207,7 +207,7 @@ export async function onRequestPost(context) {
         date < "2027-02-01"
           ? NORMAL_TIMES[weekday] || []
           : weekday === "Freitag"
-            ["13:00", "15:00", "17:00"].
+                      ? ["13:00", "15:00", "17:00"]
                         : ["Montag", "Dienstag", "Mittwoch", "Donnerstag"].includes(weekday)
               ? ["15:00", "16:30", "18:00"]
               : NORMAL_TIMES[weekday] || [];
@@ -239,7 +239,7 @@ export async function onRequestPost(context) {
             ((day >= 1 && day <= 4 &&
           !["15:00", "16:30", "18:00"].includes(time)) ||
         (day === 5 &&
-          ["13:00", "15:00", "17:00"].
+                  !["13:00", "15:00", "17:00"].includes(time)));
 
     if (!slotAllowed || (!hasCustomSlots && outsideNewSchedule)) {
       return json(
