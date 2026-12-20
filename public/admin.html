@@ -615,17 +615,37 @@ function loadDefaultRows() {
 
   if (!date) return;
 
-    const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+    function loadDefaultRows() {
+  const date = getDate();
+
+  if (!date) return;
+
+  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
+  const fromFebruary = date >= "2027-02-01";
+  const capacity = fromFebruary ? 10 : 8;
 
   let times = DEFAULT_TIMES[day] || [];
 
-  if (date >= "2027-02-01") {
+  if (fromFebruary) {
     if (day >= 1 && day <= 4) {
       times = ["15:00", "16:30", "18:00"];
     } else if (day === 5) {
-            times = ["13:00", "15:00", 
+      times = ["13:00", "15:00", "17:00"];
+    }
   }
-}
+
+  const container = document.getElementById("customSlots");
+  container.innerHTML = "";
+
+  if (times.length === 0) {
+    addSlotRow("", capacity);
+    return;
+  }
+
+  for (const time of times) {
+    addSlotRow(time, capacity);
+  }
+    }
 
 function addSlotRow(time = "", capacity = 8) {
   const container =
