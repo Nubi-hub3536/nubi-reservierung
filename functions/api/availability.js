@@ -196,27 +196,23 @@ export async function onRequestGet(context) {
       }));
     }
 
-    const slots = slotDefinitions
+        const slots = slotDefinitions
       .filter(slot => {
         if (customSlots.length > 0 || date < "2027-02-01") return true;
+
         const day = new Date(`${date}T12:00:00Z`).getUTCDay();
-                if (day >= 1 && day <= 4) {
+        if (day >= 1 && day <= 4) {
           return ["15:00", "16:30", "18:00"].includes(slot.time);
-                  return ["13:00", "15:00", "17:00"].includes(slot.time);
+        }
+        if (day === 5) {
+          return ["13:00", "15:00", "17:00"].includes(slot.time);
         }
         return true;
       })
       .map(slot => {
-        const blocked =
-          blockedMap[slot.time] || 0;
-
-        const booked =
-          bookedMap[slot.time] || 0;
-
-        const remaining = Math.max(
-          0,
-          slot.capacity - blocked - booked
-        );
+        const blocked = blockedMap[slot.time] || 0;
+        const booked = bookedMap[slot.time] || 0;
+        const remaining = Math.max(0, slot.capacity - blocked - booked);
 
         return {
           time: slot.time,
@@ -224,13 +220,27 @@ export async function onRequestGet(context) {
           capacity: slot.capacity,
           available: remaining > 0
         };
-      })
-      .filter(slot => slot.remaining > 0);
+      });
+
+    const openSlots = slots.filter(
+      slot => slot.capacity > (blockedMap[slot.time] || 0)
+    );
+    const availableSlots = slots.filter(slot => slot.available);
+
+    let dayStatus = "free";
+    if (openSlots.length === 0) {
+      dayStatus = "closed";
+    } else if (availableSlots.length === 0) {
+      dayStatus = "full";
+    } else if (slots.some(slot => slot.remaining < slot.capacity)) {
+      dayStatus = "partial";
+    }
 
     return json({
       date,
-      times: slots,
+      times: availableSlots,
       closed: false,
+      dayStatus,
       holiday: Boolean(holiday),
       holidayName: holiday?.name || null
     });
