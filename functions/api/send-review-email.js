@@ -35,8 +35,6 @@ export async function onRequestGet(context) {
   const { env } = context;
 
   try {
-    // Spalte nur einmal anlegen.
-    // Falls sie schon existiert, ignorieren wir den Fehler.
     try {
       await env.DB
         .prepare(`
@@ -47,8 +45,6 @@ export async function onRequestGet(context) {
     } catch (_) {}
 
     const now = new Date();
-
-    // Deutschland-Zeit verwenden
     const formatter = new Intl.DateTimeFormat("sv-SE", {
       timeZone: "Europe/Berlin",
       year: "numeric",
@@ -61,32 +57,34 @@ export async function onRequestGet(context) {
 
     const berlinNow = formatter.format(now);
     const [today, currentTime] = berlinNow.split(" ");
-await env.DB.prepare(`
-  CREATE TABLE IF NOT EXISTS review_email_state (
-    key TEXT PRIMARY KEY,
-    value TEXT
-  )
-`).run();
 
-const reviewState = await env.DB.prepare(`
-  SELECT value
-  FROM review_email_state
-  WHERE key = 'initialized'
-  LIMIT 1
-`).first();
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS review_email_state (
+        key TEXT PRIMARY KEY,
+        value TEXT
+      )
+    `).run();
 
-if (!reviewState) {
-  await env.DB.prepare(`
-    UPDATE bookings
-    SET review_email_sent = 1
-    WHERE (date || ' ' || time) <= ?
-  `).bind(`${today} ${currentTime}`).run();
+    const reviewState = await env.DB.prepare(`
+      SELECT value
+      FROM review_email_state
+      WHERE key = 'initialized'
+      LIMIT 1
+    `).first();
 
-  await env.DB.prepare(`
-    INSERT OR IGNORE INTO review_email_state (key, value)
-    VALUES ('initialized', CURRENT_TIMESTAMP)
-  `).run();
-}
+    if (!reviewState) {
+      await env.DB.prepare(`
+        UPDATE bookings
+        SET review_email_sent = 1
+        WHERE (date || ' ' || time) <= ?
+      `).bind(`${today} ${currentTime}`).run();
+
+      await env.DB.prepare(`
+        INSERT OR IGNORE INTO review_email_state (key, value)
+        VALUES ('initialized', CURRENT_TIMESTAMP)
+      `).run();
+    }
+
     const result = await env.DB
       .prepare(`
         SELECT
@@ -96,6 +94,7 @@ if (!reviewState) {
           date,
           time,
           status,
+          review_consent,
           COALESCE(review_email_sent, 0) AS review_email_sent
         FROM bookings
         WHERE status != 'Storniert'
@@ -110,34 +109,26 @@ if (!reviewState) {
     let sent = 0;
 
     for (const booking of result.results || []) {
-const [year, month, day] = booking.date.split("-").map(Number);
-const [hour, minute] = booking.time.split(":").map(Number);
+      const [year, month, day] = booking.date.split("-").map(Number);
+      const [hour, minute] = booking.time.split(":").map(Number);
+      const appointmentLocal = Date.UTC(year, month - 1, day, hour, minute);
 
-const appointmentLocal = Date.UTC(
-  year,
-  month - 1,
-  day,
-  hour,
-  minute
-);
+      const [todayYear, todayMonth, todayDay] = today.split("-").map(Number);
+      const [currentHour, currentMinute] = currentTime.split(":").map(Number);
+      const nowLocal = Date.UTC(
+        todayYear,
+        todayMonth - 1,
+        todayDay,
+        currentHour,
+        currentMinute
+      );
 
-const [todayYear, todayMonth, todayDay] = today.split("-").map(Number);
-const [currentHour, currentMinute] = currentTime.split(":").map(Number);
+      const sendAfter = appointmentLocal + (90 + 180) * 60 * 1000;
 
-const nowLocal = Date.UTC(
-  todayYear,
-  todayMonth - 1,
-  todayDay,
-  currentHour,
-  currentMinute
-);
+      if (nowLocal < sendAfter) {
+        continue;
+      }
 
-const sendAfter = appointmentLocal + 3 * 60 * 60 * 1000;
-
-if (nowLocal < sendAfter) {
-  continue;
-}
-      
       const customerHtml = `
         <div style="
           font-family:Arial,sans-serif;
@@ -154,41 +145,45 @@ if (nowLocal < sendAfter) {
             Wir hoffen, du hattest eine tolle kreative Zeit bei Nubi Mainz
             und ganz viel Freude an deinem selbst gestalteten Unikat. ✨
           </p>
-<p>
-  <strong>So trocknet dein Unikat am besten</strong><br>
-  Wenn du dein Unikat mit Sahnekleber gestaltet hast, braucht der Kleber
-  mindestens zwei Tage (48 Stunden) zum Trocknen. Lass den Deckel der
-  Verpackung in dieser Zeit zu Hause offen, damit der Kleber gut trocknen kann.
-</p>
 
-<p>
-  Prüfe vor dem ersten Gebrauch, ob der Kleber vollständig trocken ist.
-  Ist er noch weich oder klebrig, lass den Deckel noch ein paar Tage offen
-  und prüfe danach erneut.
-</p>
           <p>
-            Wenn es dir bei uns gefallen hat, würden wir uns sehr über
-            eine Google-Bewertung freuen.
-            Deine Bewertung hilft uns als kleinem Laden sehr und hilft
-            auch anderen, Nubi Mainz zu entdecken. 🌸
+            <strong>So trocknet dein Unikat am besten</strong><br>
+            Wenn du dein Unikat mit Sahnekleber gestaltet hast, braucht der Kleber
+            mindestens zwei Tage (48 Stunden) zum Trocknen. Lass den Deckel der
+            Verpackung in dieser Zeit zu Hause offen, damit der Kleber gut trocknen kann.
           </p>
 
-          <p style="text-align:center;margin:30px 0;">
-            <a
-              href="https://maps.app.goo.gl/eJL4PHc9SXE62P1J9?g_st=aw"
-              style="
-                display:inline-block;
-                background:#f3b6d2;
-                color:#222;
-                text-decoration:none;
-                padding:14px 22px;
-                border-radius:12px;
-                font-weight:bold;
-              "
-            >
-              ⭐ Nubi Mainz auf Google bewerten
-            </a>
+          <p>
+            Prüfe vor dem ersten Gebrauch, ob der Kleber vollständig trocken ist.
+            Ist er noch weich oder klebrig, lass den Deckel noch ein paar Tage offen
+            und prüfe danach erneut.
           </p>
+
+          ${booking.review_consent === "yes" ? `
+            <p>
+              Wenn es dir bei uns gefallen hat, würden wir uns sehr über
+              eine Google-Bewertung freuen.
+              Deine Bewertung hilft uns als kleinem Laden sehr und hilft
+              auch anderen, Nubi Mainz zu entdecken. 🌸
+            </p>
+
+            <p style="text-align:center;margin:30px 0;">
+              <a
+                href="https://maps.app.goo.gl/eJL4PHc9SXE62P1J9?g_st=aw"
+                style="
+                  display:inline-block;
+                  background:#f3b6d2;
+                  color:#222;
+                  text-decoration:none;
+                  padding:14px 22px;
+                  border-radius:12px;
+                  font-weight:bold;
+                "
+              >
+                ⭐ Nubi Mainz auf Google bewerten
+              </a>
+            </p>
+          ` : ""}
 
           <p>
             Vielen Dank für deinen Besuch und hoffentlich bis ganz bald! 🎀
