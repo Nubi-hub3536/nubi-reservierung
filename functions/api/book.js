@@ -363,11 +363,6 @@ export async function onRequestPost(context) {
       </p>
 
       <p>
-        <strong>Wichtig:</strong>
-        Bei uns ist ausschließlich Barzahlung möglich.
-      </p>
-
-      <p>
         Falls du deine Reservierung nicht wahrnehmen kannst,
         kannst du sie hier stornieren:
       </p>
@@ -376,10 +371,6 @@ export async function onRequestPost(context) {
         <a href="${cancelUrl}">
           Reservierung stornieren
         </a>
-      </p>
-      <p>
-        <strong>Hinweis zum Datenschutz:</strong><br>
-        Deine Reservierungsdaten werden ausschließlich zur Durchführung deiner Reservierung verwendet und 7 Tage nach deinem Termin automatisch gelöscht.
       </p>
       <p>
         Wir freuen uns auf dich! 💕<br>
