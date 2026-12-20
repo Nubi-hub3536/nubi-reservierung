@@ -339,7 +339,12 @@ l<!DOCTYPE html>
     auf die Bestätigungs-E-Mail.
   </label>
 </div>
-      <button id="submitButton" type="submit">
+    <div class="checkbox-row">
+  <label for="reviewConsent">
+    <input type="checkbox" id="reviewConsent">
+    Ich möchte nach meinem Besuch per E-Mail einen Link erhalten, um NUBI auf Google zu bewerten.
+  </label>
+    </div>  <button id="submitButton" type="submit">
         Platz reservieren
       </button>
 
@@ -531,7 +536,8 @@ l<!DOCTYPE html>
       note: "",
 
           safetyConfirmed:
-        document.getElementById("safety").checked
+                document.getElementById("safety").checked,
+      reviewConsent: document.getElementById("reviewConsent").checked
     };
 
     submitButton.disabled = true;
