@@ -1,3 +1,5 @@
+import { readBusinessHolidays, holidayForDate } from '../../lib/business-holidays.js';
+import { onRequestPost as saveHoliday } from './business-holidays.js';
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -38,7 +40,30 @@ export async function onRequestPost(context) {
         400
       );
     }
+    if (['Urlaub', 'Betriebsurlaub'].includes(reason)) {
+      const settings = await readBusinessHolidays(env.DB);
 
+      return saveHoliday({
+        env,
+        request: new Request(
+          new URL('/api/business-holidays', request.url),
+          {
+            method: 'POST',
+            headers: {
+              Origin: request.headers.get('Origin') || '',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              pin,
+              action: 'add',
+              start: date,
+              end: date,
+              revision: settings.revision
+            })
+          }
+        )
+      });
+    }
     await env.DB
       .prepare(`
         INSERT INTO closed_days (
@@ -108,7 +133,30 @@ export async function onRequestDelete(context) {
         400
       );
     }
+    const settings = await readBusinessHolidays(env.DB);
 
+    if (holidayForDate(settings, date)) {
+      return saveHoliday({
+        env,
+        request: new Request(
+          new URL('/api/business-holidays', request.url),
+          {
+            method: 'POST',
+            headers: {
+              Origin: request.headers.get('Origin') || '',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              pin,
+              action: 'remove',
+              start: date,
+              end: date,
+              revision: settings.revision
+            })
+          }
+        )
+      });
+    }
     await env.DB
       .prepare(`
         DELETE FROM closed_days
