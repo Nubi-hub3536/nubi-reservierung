@@ -236,12 +236,14 @@
     <div id="dayMessage" class="message"></div>
   </div>
 
-  <div class="card">
-    <h2>🏖 Urlaubszeitraum schließen</h2>
+    <div class="card">
+    <h2>🏖 Betriebsurlaub verwalten</h2>
 
     <div class="small-text">
-      Hier kannst du mehrere Tage auf einmal schließen,
-      zum Beispiel für Urlaub oder Betriebsferien.
+      Wähle den ersten und letzten Urlaubstag.
+      Für diese Tage sind keine neuen Reservierungen möglich.
+      Termine für andere Tage können weiterhin gebucht werden.
+      Bestehende Buchungen bleiben erhalten.
     </div>
 
     <label for="rangeStart">Von</label>
@@ -256,23 +258,24 @@
       id="rangeEnd"
     >
 
-    <label for="rangeReason">Grund (optional)</label>
-    <input
-      type="text"
-      id="rangeReason"
-      placeholder="z. B. Urlaub"
-    >
+    <div id="businessHolidayList"></div>
 
-    <button class="danger" onclick="closeDateRange()">
-      🏖 Zeitraum schließen
+    <button
+      class="danger"
+      onclick="saveBusinessHoliday('add')"
+    >
+      🏖 Betriebsurlaub speichern
     </button>
 
-    <button class="light" onclick="openDateRange()">
-      ✅ Zeitraum wieder öffnen
+    <button
+      class="light"
+      onclick="saveBusinessHoliday('remove')"
+    >
+      ✅ Betriebsurlaub entfernen
     </button>
 
     <div id="rangeMessage" class="message"></div>
-  </div>
+    </div>
 
   <div class="card">
     <h2>🗓 Eigene Zeiten für diesen Tag</h2>
@@ -1401,5 +1404,7 @@ async function cancelAdminBooking(id, name) {
       : "Tippe auf einen Tag, um ihn in der Terminverwaltung zu öffnen.";
   });
 })();
-</script></body>
+</script>
+<script src="/business-holidays.js" defer></script>
+</body>
 </html>
