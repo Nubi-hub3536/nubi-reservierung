@@ -7,7 +7,13 @@ function json(data, status = 200) {
   });
 }
 
-async function sendEmail(env, to, subject, html, idempotencyKey) {
+async function sendEmail(
+  env,
+  to,
+  subject,
+  html,
+  idempotencyKey
+) {
   if (!env.RESEND_API_KEY) {
     throw new Error("RESEND_API_KEY fehlt.");
   }
@@ -15,8 +21,10 @@ async function sendEmail(env, to, subject, html, idempotencyKey) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      ...(idempotencyKey
+        ? { "Idempotency-Key": idempotencyKey }
+        : {}),
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
@@ -28,7 +36,9 @@ async function sendEmail(env, to, subject, html, idempotencyKey) {
   });
 
   if (!response.ok) {
-    throw new Error(`E-Mail konnte nicht gesendet werden: ${response.status}`);
+    throw new Error(
+      `E-Mail konnte nicht gesendet werden: ${response.status}`
+    );
   }
 }
 
@@ -45,7 +55,10 @@ export async function onRequestGet(context) {
         .run();
     } catch (_) {}
 
+    let reminderSent = 0;
+    let reminderFailed = 0;
     const now = new Date();
+
     const formatter = new Intl.DateTimeFormat("sv-SE", {
       timeZone: "Europe/Berlin",
       year: "numeric",
@@ -58,17 +71,23 @@ export async function onRequestGet(context) {
 
     const berlinNow = formatter.format(now);
     const [today, currentTime] = berlinNow.split(" ");
-    const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86400000)
-      .toISOString().slice(0, 10);
 
-    const reminderBookings = await env.DB.prepare(`
-      SELECT id, email, date, time
-      FROM bookings
-      WHERE status = 'Bestätigt'
-        AND reminder_sent_at IS NULL
-        AND email IS NOT NULL AND email != ''
-        AND date BETWEEN ? AND ?
-    `).bind(today, tomorrow).all();
+    const tomorrow = new Date(
+      Date.parse(`${today}T00:00:00Z`) + 86400000
+    ).toISOString().slice(0, 10);
+
+    const reminderBookings = await env.DB
+      .prepare(`
+        SELECT id, email, date, time
+        FROM bookings
+        WHERE status = 'Bestätigt'
+          AND reminder_sent_at IS NULL
+          AND email IS NOT NULL
+          AND email != ''
+          AND date BETWEEN ? AND ?
+      `)
+      .bind(today, tomorrow)
+      .all();
 
     const berlinOffset = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Europe/Berlin",
@@ -76,66 +95,115 @@ export async function onRequestGet(context) {
     });
 
     for (const booking of reminderBookings.results || []) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(booking.date) ||
-          !/^\d{2}:\d{2}$/.test(booking.time)) continue;
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(booking.date) ||
+        !/^\d{2}:\d{2}$/.test(booking.time)
+      ) {
+        continue;
+      }
 
       const localTime = `${booking.date}T${booking.time}:00`;
-      const offset = berlinOffset.formatToParts(new Date(`${localTime}Z`))
-        .find(part => part.type === "timeZoneName").value.replace("GMT", "");
-      const start = Date.parse(`${localTime}${offset}`);
-      const hoursUntil = (start - now.getTime()) / 3600000;
-      if (!(hoursUntil > 22 && hoursUntil <= 24)) continue;
 
-      const confirmed = await env.DB.prepare(`
-        SELECT id FROM bookings
-        WHERE id = ? AND status = 'Bestätigt' AND reminder_sent_at IS NULL
-      `).bind(booking.id).first();
+      const offset = berlinOffset
+        .formatToParts(new Date(`${localTime}Z`))
+        .find(part => part.type === "timeZoneName")
+        .value.replace("GMT", "");
+
+      const start = Date.parse(`${localTime}${offset}`);
+
+      const hoursUntil =
+        (start - now.getTime()) / 3600000;
+
+      if (!(hoursUntil > 0 && hoursUntil <= 24)) {
+        continue;
+      }
+
+      const confirmed = await env.DB
+        .prepare(`
+          SELECT id
+          FROM bookings
+          WHERE id = ?
+            AND status = 'Bestätigt'
+            AND reminder_sent_at IS NULL
+        `)
+        .bind(booking.id)
+        .first();
+
       if (!confirmed) continue;
 
       const [year, month, day] = booking.date.split("-");
+
       try {
         await sendEmail(
           env,
           booking.email,
           "Erinnerung an deinen Termin bei Nubi Mainz",
-          `<p>Wir freuen uns auf deinen Besuch bei Nubi Mainz!</p>
-           <p><strong>Dein Termin:</strong> ${day}.${month}.${year} um ${booking.time} Uhr.</p>`,
+          `
+            <p>Wir freuen uns auf deinen Besuch bei Nubi Mainz!</p>
+            <p>
+              <strong>Dein Termin:</strong>
+              ${day}.${month}.${year} um ${booking.time} Uhr.
+            </p>
+          `,
           `nubi-reminder/${booking.id}`
         );
 
-        await env.DB.prepare(`
-          UPDATE bookings SET reminder_sent_at = CURRENT_TIMESTAMP
-          WHERE id = ? AND reminder_sent_at IS NULL
-        `).bind(booking.id).run();
+        await env.DB
+          .prepare(`
+            UPDATE bookings
+            SET reminder_sent_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+              AND reminder_sent_at IS NULL
+          `)
+          .bind(booking.id)
+          .run();
+
+        reminderSent++;
       } catch {
-        console.error("NUBI-Terminerinnerung konnte nicht abgeschlossen werden.");
+        reminderFailed++;
+        console.error(
+          "NUBI-Terminerinnerung konnte nicht abgeschlossen werden."
+        );
       }
     }
-    await env.DB.prepare(`
-      CREATE TABLE IF NOT EXISTS review_email_state (
-        key TEXT PRIMARY KEY,
-        value TEXT
-      )
-    `).run();
 
-    const reviewState = await env.DB.prepare(`
-      SELECT value
-      FROM review_email_state
-      WHERE key = 'initialized'
-      LIMIT 1
-    `).first();
+    await env.DB
+      .prepare(`
+        CREATE TABLE IF NOT EXISTS review_email_state (
+          key TEXT PRIMARY KEY,
+          value TEXT
+        )
+      `)
+      .run();
+
+    const reviewState = await env.DB
+      .prepare(`
+        SELECT value
+        FROM review_email_state
+        WHERE key = 'initialized'
+        LIMIT 1
+      `)
+      .first();
 
     if (!reviewState) {
-      await env.DB.prepare(`
-        UPDATE bookings
-        SET review_email_sent = 1
-        WHERE (date || ' ' || time) <= ?
-      `).bind(`${today} ${currentTime}`).run();
+      await env.DB
+        .prepare(`
+          UPDATE bookings
+          SET review_email_sent = 1
+          WHERE (date || ' ' || time) <= ?
+        `)
+        .bind(`${today} ${currentTime}`)
+        .run();
 
-      await env.DB.prepare(`
-        INSERT OR IGNORE INTO review_email_state (key, value)
-        VALUES ('initialized', CURRENT_TIMESTAMP)
-      `).run();
+      await env.DB
+        .prepare(`
+          INSERT OR IGNORE INTO review_email_state (
+            key,
+            value
+          )
+          VALUES ('initialized', CURRENT_TIMESTAMP)
+        `)
+        .run();
     }
 
     const result = await env.DB
@@ -150,7 +218,7 @@ export async function onRequestGet(context) {
           review_consent,
           COALESCE(review_email_sent, 0) AS review_email_sent
         FROM bookings
-        WHERE status != 'Storniert'
+        WHERE status = 'Bestätigt'
           AND COALESCE(review_email_sent, 0) = 0
           AND email IS NOT NULL
           AND email != ''
@@ -162,25 +230,48 @@ export async function onRequestGet(context) {
     let sent = 0;
 
     for (const booking of result.results || []) {
-      const [year, month, day] = booking.date.split("-").map(Number);
-      const [hour, minute] = booking.time.split(":").map(Number);
-      const appointmentLocal = Date.UTC(year, month - 1, day, hour, minute);
-
-      const [todayYear, todayMonth, todayDay] = today.split("-").map(Number);
-      const [currentHour, currentMinute] = currentTime.split(":").map(Number);
-      const nowLocal = Date.UTC(
-        todayYear,
-        todayMonth - 1,
-        todayDay,
-        currentHour,
-        currentMinute
-      );
-
-            const sendAfter = appointmentLocal + (90 + 360) * 60 * 1000;
-
-      if (nowLocal < sendAfter) {
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(booking.date) ||
+        !/^\d{2}:\d{2}$/.test(booking.time)
+      ) {
         continue;
       }
+
+      const localTime = `${booking.date}T${booking.time}:00`;
+
+      const offset = berlinOffset
+        .formatToParts(new Date(`${localTime}Z`))
+        .find(part => part.type === "timeZoneName")
+        .value.replace("GMT", "");
+
+      // 90 Minuten Termin plus 6 Stunden Wartezeit.
+      const sendAfter =
+        Date.parse(`${localTime}${offset}`) +
+        (90 + 360) * 60000;
+
+      if (now.getTime() < sendAfter) continue;
+
+      const currentBooking = await env.DB
+        .prepare(`
+          SELECT
+            status,
+            review_consent,
+            COALESCE(review_email_sent, 0) AS review_email_sent
+          FROM bookings
+          WHERE id = ?
+        `)
+        .bind(booking.id)
+        .first();
+
+      if (
+        !currentBooking ||
+        currentBooking.status !== "Bestätigt" ||
+        currentBooking.review_email_sent
+      ) {
+        continue;
+      }
+
+      booking.review_consent = currentBooking.review_consent;
 
       const customerHtml = `
         <div style="
@@ -212,39 +303,41 @@ export async function onRequestGet(context) {
             und prüfe danach erneut.
           </p>
 
-          ${booking.review_consent === "yes" ? `
-            <p>
-              Wenn es dir bei uns gefallen hat, würden wir uns sehr über
-              eine Google-Bewertung freuen.
-              Deine Bewertung hilft uns als kleinem Laden sehr und hilft
-              auch anderen, Nubi Mainz zu entdecken. 🌸
-            </p>
+          ${
+            booking.review_consent === "yes"
+              ? `
+                <p>
+                  Wenn es dir bei uns gefallen hat, würden wir uns sehr über
+                  eine Google-Bewertung freuen.
+                  Deine Bewertung hilft uns als kleinem Laden sehr und hilft
+                  auch anderen, Nubi Mainz zu entdecken. 🌸
+                </p>
 
-            <p style="text-align:center;margin:30px 0;">
-              <a
-                href="https://maps.app.goo.gl/eJL4PHc9SXE62P1J9?g_st=aw"
-                style="
-                  display:inline-block;
-                  background:#f3b6d2;
-                  color:#222;
-                  text-decoration:none;
-                  padding:14px 22px;
-                  border-radius:12px;
-                  font-weight:bold;
-                "
-              >
-                ⭐ Nubi Mainz auf Google bewerten
-              </a>
-            </p>
-          ` : ""}
+                <p style="text-align:center;margin:30px 0;">
+                  <a
+                    href="https://maps.app.goo.gl/eJL4PHc9SXE62P1J9?g_st=aw"
+                    style="
+                      display:inline-block;
+                      background:#f3b6d2;
+                      color:#222;
+                      text-decoration:none;
+                      padding:14px 22px;
+                      border-radius:12px;
+                      font-weight:bold;
+                    "
+                  >
+                    ⭐ Nubi Mainz auf Google bewerten
+                  </a>
+                </p>
+              `
+              : ""
+          }
 
           <p>
             Vielen Dank für deinen Besuch und hoffentlich bis ganz bald! 🎀
           </p>
 
-          <p>
-            Dein Nubi-Mainz-Team 💕
-          </p>
+          <p>Dein Nubi-Mainz-Team 💕</p>
         </div>
       `;
 
@@ -252,7 +345,8 @@ export async function onRequestGet(context) {
         env,
         booking.email,
         "Danke für deinen Besuch bei Nubi Mainz 💕",
-        customerHtml
+        customerHtml,
+        `nubi-thanks/${booking.id}`
       );
 
       await env.DB
@@ -267,11 +361,15 @@ export async function onRequestGet(context) {
       sent++;
     }
 
-    return json({
-      success: true,
-      sent
-    });
-
+    return json(
+      {
+        success: reminderFailed === 0,
+        sent,
+        reminders_sent: reminderSent,
+        reminders_failed: reminderFailed
+      },
+      reminderFailed ? 503 : 200
+    );
   } catch (error) {
     console.error(error);
 
