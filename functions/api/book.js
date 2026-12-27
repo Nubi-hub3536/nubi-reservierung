@@ -1,3 +1,4 @@
+import { readBusinessHolidays, holidayForDate } from '../../lib/business-holidays.js';
 import { getRlpHoliday } from "../../lib/holidays.js";
 import { syncNubiCalendar } from "../../lib/nubi-calendar-sync.js";
 const DEFAULT_CAPACITY = 8;
@@ -127,13 +128,23 @@ export async function onRequestPost(context) {
         400
       );
     }
+    const businessHolidays = await readBusinessHolidays(env.DB);
 
+    if (holidayForDate(businessHolidays, date)) {
+      return json(
+        {
+          error: "Wir haben Betriebsurlaub. Bitte wähle einen anderen Tag."
+        },
+        409
+      );
+    }
     // Manuell komplett geschlossener Tag
     const closedDay = await env.DB
       .prepare(`
-        SELECT date
+                SELECT date
         FROM closed_days
         WHERE date = ?
+          AND COALESCE(reason, '') NOT IN ('Urlaub', 'Betriebsurlaub')
         LIMIT 1
       `)
       .bind(date)
