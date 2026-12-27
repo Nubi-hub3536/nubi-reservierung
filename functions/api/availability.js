@@ -1,3 +1,4 @@
+import { readBusinessHolidays, holidayForDate } from '../../lib/business-holidays.js';
 import { getRlpHoliday } from "../../lib/holidays.js";
 
 function json(data, status = 200) {
@@ -39,13 +40,24 @@ export async function onRequestGet(context) {
     if (!date) {
       return json({ error: "Datum fehlt." }, 400);
     }
+    const businessHolidays = await readBusinessHolidays(env.DB);
 
+    if (holidayForDate(businessHolidays, date)) {
+      return json({
+        date,
+        times: [],
+        closed: true,
+        dayStatus: "closed",
+        reason: "Betriebsurlaub"
+      });
+    }
     // Manuell komplett geschlossener Tag
     const closedDay = await env.DB
       .prepare(`
-        SELECT date, reason
+              SELECT date, reason
         FROM closed_days
         WHERE date = ?
+          AND COALESCE(reason, '') NOT IN ('Urlaub', 'Betriebsurlaub')
         LIMIT 1
       `)
       .bind(date)
