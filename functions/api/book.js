@@ -1,4 +1,4 @@
-import {
+import { reportOperationFailure } from "../../lib/operations-alerts.js";import {
   readBusinessHolidays,
   holidayForDate
 } from "../../lib/business-holidays.js";
@@ -32,25 +32,38 @@ function json(data, status = 200) {
   });
 }
 
-async function sendEmail(env, to, subject, html) {
-  if (!env.RESEND_API_KEY) return;
+async function sendEmail(env, to, subject, html, category) {
+  try {
+    if (!env.RESEND_API_KEY) {
+      throw new Error("Mailkonfiguration fehlt.");
+    }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      from: FROM,
-      to: [to],
-      subject,
-      html
-    })
-  });
+    const response = await fetch(
+      "https://api.resend.com/emails",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          from: FROM,
+          to: [to],
+          subject,
+          html
+        }),
+        signal: AbortSignal.timeout(10000)
+      }
+    );
 
-  if (!response.ok) {
-    console.error("E-Mail-Fehler:", await response.text());
+    if (!response.ok) {
+      throw new Error("Mail nicht angenommen.");
+    }
+
+    return true;
+  } catch {
+    await reportOperationFailure(env, category);
+    return false;
   }
 }
 
@@ -532,20 +545,22 @@ export async function onRequestPost(context) {
     const ownerHtml = `
       <h2>Neue Nubi-Reservierung</h2>
 
-      <p>
-        <strong>Name:</strong> ${name}<br>
-        <strong>E-Mail:</strong> ${email}<br>
-        <strong>Telefon:</strong> ${phone || "-"}<br>
-        <strong>Datum:</strong> ${date}<br>
-        <strong>Uhrzeit:</strong> ${time} Uhr<br>
-        <strong>Personen:</strong> ${persons}<br>
-        <strong>Kapazität:</strong> ${capacity}<br>
-        <strong>Notiz:</strong> ${note || "-"}<br>
-        <strong>Buchungs-ID:</strong> ${id}
-      </p>
-    `;
-
-    await Promise.all([
+          await Promise.all([
+      sendEmail(
+        env,
+        email,
+        "Deine Reservierung bei Nubi Mainz 💕",
+        customerHtml,
+        "confirmation-mail"
+      ),
+      sendEmail(
+        env,
+        OWNER_EMAIL,
+        `Neue Reservierung – ${date} ${time} Uhr`,
+        ownerHtml,
+        "owner-mail"
+      )
+    ]);
       sendEmail(
         env,
         email,
