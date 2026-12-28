@@ -542,10 +542,23 @@ export async function onRequestPost(context) {
       </p>
     `;
 
-    const ownerHtml = `
+        const ownerHtml = `
       <h2>Neue Nubi-Reservierung</h2>
 
-          await Promise.all([
+      <p>
+        <strong>Name:</strong> ${name}<br>
+        <strong>E-Mail:</strong> ${email}<br>
+        <strong>Telefon:</strong> ${phone || "-"}<br>
+        <strong>Datum:</strong> ${date}<br>
+        <strong>Uhrzeit:</strong> ${time} Uhr<br>
+        <strong>Personen:</strong> ${persons}<br>
+        <strong>Kapazität:</strong> ${capacity}<br>
+        <strong>Notiz:</strong> ${note || "-"}<br>
+        <strong>Buchungs-ID:</strong> ${id}
+      </p>
+    `;
+
+    await Promise.all([
       sendEmail(
         env,
         email,
@@ -559,19 +572,6 @@ export async function onRequestPost(context) {
         `Neue Reservierung – ${date} ${time} Uhr`,
         ownerHtml,
         "owner-mail"
-      )
-    ]);
-      sendEmail(
-        env,
-        email,
-        "Deine Reservierung bei Nubi Mainz 💕",
-        customerHtml
-      ),
-      sendEmail(
-        env,
-        OWNER_EMAIL,
-        `Neue Reservierung – ${date} ${time} Uhr`,
-        ownerHtml
       )
     ]);
 
