@@ -1,3 +1,4 @@
+import { reportOperationFailure } from "../../lib/operations-alerts.js";
 import { syncNubiCalendar } from "../../lib/nubi-calendar-sync.js";
 function html(content, status = 200) {
   return new Response(content, {
@@ -9,29 +10,43 @@ function html(content, status = 200) {
 }
 
 async function sendOwnerMail(env, booking) {
-  if (!env.RESEND_API_KEY) return;
+  try {
+    if (!env.RESEND_API_KEY) {
+      throw new Error("Mailkonfiguration fehlt.");
+    }
 
-  await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      from: "Nubi Mainz <reservierung@nubimainz.de>",
-      to: ["nubimainz@gmail.com"],
-      subject: `Reservierung storniert – ${booking.date} ${booking.time}`,
-      html: `
-        <h2>Reservierung storniert</h2>
-        <p><strong>Name:</strong> ${booking.name || "-"}</p>
-        <p><strong>Datum:</strong> ${booking.date || "-"}</p>
-        <p><strong>Uhrzeit:</strong> ${booking.time || "-"}</p>
-        <p><strong>Personen:</strong> ${booking.persons || "-"}</p>
-        <p><strong>E-Mail:</strong> ${booking.email || "-"}</p>
-        <p><strong>Telefon:</strong> ${booking.phone || "-"}</p>
-      `
-    })
-  });
+    const response = await fetch(
+      "https://api.resend.com/emails",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          from: "Nubi Mainz <reservierung@nubimainz.de>",
+          to: ["nubimainz@gmail.com"],
+          subject:
+            `Reservierung storniert – ${booking.date} ${booking.time}`,
+          html: `
+            <h2>Reservierung storniert</h2>
+            <p><strong>Name:</strong> ${booking.name || "-"}</p>
+            <p><strong>Datum:</strong> ${booking.date || "-"}</p>
+            <p><strong>Uhrzeit:</strong> ${booking.time || "-"}</p>
+            <p><strong>Personen:</strong> ${booking.persons || "-"}</p>
+            <p><strong>E-Mail:</strong> ${booking.email || "-"}</p>
+            <p><strong>Telefon:</strong> ${booking.phone || "-"}</p>
+          `
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Mail nicht angenommen.");
+    }
+  } catch {
+    await reportOperationFailure(env, "cancellation-mail");
+  }
 }
 
 async function findBooking(env, bookingId) {
