@@ -1,3 +1,8 @@
+import {
+  reportOperationFailure,
+  flushOperationsAlerts
+} from "../../lib/operations-alerts.js";
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -55,6 +60,7 @@ export async function onRequestGet(context) {
         .run();
     } catch (_) {}
 
+    let thanksFailed = 0;
     let reminderSent = 0;
     let reminderFailed = 0;
     const now = new Date();
@@ -161,6 +167,12 @@ export async function onRequestGet(context) {
         reminderSent++;
       } catch {
         reminderFailed++;
+
+        await reportOperationFailure(
+          env,
+          "reminder-mail"
+        );
+
         console.error(
           "NUBI-Terminerinnerung konnte nicht abgeschlossen werden."
         );
@@ -341,13 +353,24 @@ export async function onRequestGet(context) {
         </div>
       `;
 
-      await sendEmail(
-        env,
-        booking.email,
-        "Danke für deinen Besuch bei Nubi Mainz 💕",
-        customerHtml,
-        `nubi-thanks/${booking.id}`
-      );
+      try {
+        await sendEmail(
+          env,
+          booking.email,
+          "Danke für deinen Besuch bei Nubi Mainz 💕",
+          customerHtml,
+          `nubi-thanks/${booking.id}`
+        );
+      } catch {
+        thanksFailed++;
+
+        await reportOperationFailure(
+          env,
+          "thanks-mail"
+        );
+
+        continue;
+      }
 
       await env.DB
         .prepare(`
@@ -361,16 +384,27 @@ export async function onRequestGet(context) {
       sent++;
     }
 
+    const alerts = await flushOperationsAlerts(env);
+
+    const failures =
+      reminderFailed +
+      thanksFailed +
+      alerts.failed;
+
     return json(
       {
-        success: reminderFailed === 0,
+        success: failures === 0,
         sent,
         reminders_sent: reminderSent,
-        reminders_failed: reminderFailed
+        reminders_failed: reminderFailed,
+        thanks_failed: thanksFailed,
+        alerts_failed: alerts.failed
       },
-      reminderFailed ? 503 : 200
+      failures ? 503 : 200
     );
   } catch (error) {
+    await reportOperationFailure(env, "mail-job");
+
     console.error(error);
 
     return json(
