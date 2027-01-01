@@ -10,119 +10,107 @@
       box-sizing: border-box;
     }
 
+    :root {
+      --nubi-ink: #2f2230;
+      --nubi-line: #e7d8e3;
+      --nubi-focus: #80509b;
+    }
+
     body {
       margin: 0;
-      padding: 22px 14px 40px;
-      font-family: Arial, sans-serif;
-      color: #4d3565;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--nubi-ink);
       background:
-        radial-gradient(circle at 15% 10%, #ffd9ec 0 8%, transparent 9%),
-        radial-gradient(circle at 90% 18%, #d9c9ff 0 8%, transparent 9%),
-        linear-gradient(180deg, #f8e8ff 0%, #fff1f7 45%, #eef6ff 100%);
+        radial-gradient(circle at 10% 8%, #fff0f6, transparent 35%),
+        #fffaf7;
       min-height: 100vh;
     }
 
     .container {
-      max-width: 680px;
+      max-width: 760px;
       margin: 0 auto;
     }
 
     .brand {
       text-align: center;
-      margin-bottom: 18px;
-    }
-
-    .logo {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 54px;
-      font-weight: 900;
-      letter-spacing: -5px;
-      line-height: 1;
-      text-shadow:
-        0 3px 0 #fff,
-        0 5px 12px rgba(102, 61, 147, 0.18);
-    }
-
-    .n1 { color: #ff75b7; }
-    .u  { color: #65c7f3; }
-    .b  { color: #a984ef; }
-    .i  { color: #ff8bc4; }
-
-    .star {
-      display: inline-block;
-      margin-left: 4px;
-      color: #ffd44d;
-      font-size: 28px;
-      transform: translateY(-22px) rotate(10deg);
-      text-shadow: 0 2px 0 #fff;
+      margin-bottom: 24px;
     }
 
     .tagline {
       margin-top: 8px;
       font-weight: 700;
-      color: #9465c5;
-      letter-spacing: .4px;
+      color: #8c3e70;
+      letter-spacing: 0.4px;
     }
 
     .card {
-      background: rgba(255,255,255,0.94);
-      border: 3px solid #f5c9e5;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--nubi-line);
       border-radius: 28px;
-      padding: 24px 20px;
-      box-shadow:
-        0 12px 35px rgba(154, 112, 193, 0.16),
-        inset 0 0 0 3px #fff;
+      padding: clamp(22px, 5vw, 36px);
+      box-shadow: 0 18px 50px #34233310;
     }
 
     .title-box {
       text-align: center;
       margin-bottom: 24px;
-      padding: 18px 12px;
+      padding: 24px 18px;
       border-radius: 22px;
-      background: linear-gradient(135deg, #ffe1ef, #eee2ff);
-      border: 2px dashed #e6a9d2;
+      background: linear-gradient(135deg, #fff0f6, #f0e8f8);
+      border: 1px solid #e9c5dc;
     }
 
     h1 {
-      margin: 0 0 6px;
-      color: #d64c9f;
-      font-size: 30px;
+      margin: 0 0 8px;
+      font-family: Georgia, serif;
+      font-size: clamp(1.9rem, 6vw, 2.6rem);
+      line-height: 1.2;
+      color: var(--nubi-ink);
+    }
+
+    h2 {
+      font-family: Georgia, serif;
+      line-height: 1.25;
+      color: var(--nubi-ink);
     }
 
     .subtitle {
-      color: #76549a;
+      color: #655764;
       font-weight: 700;
     }
 
     label {
       display: block;
       font-weight: 700;
+      font-size: 1rem;
       margin-top: 17px;
       margin-bottom: 7px;
-      color: #674a86;
+      color: var(--nubi-ink);
     }
 
     input,
     select,
     textarea {
       width: 100%;
-      padding: 14px;
-      border: 2px solid #ead7f4;
-      border-radius: 15px;
+      max-width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1px solid #cbb9ca;
+      border-radius: 14px;
+      font: inherit;
       font-size: 16px;
       background: #fff;
-      color: #43334f;
-      outline: none;
+      color: var(--nubi-ink);
     }
 
     input:focus,
     select:focus,
     textarea:focus {
-      border-color: #d88ec1;
-      box-shadow: 0 0 0 4px rgba(216,142,193,.14);
+      border-color: #b575a3;
+      box-shadow: 0 0 0 4px rgba(216, 142, 193, 0.14);
     }
 
     textarea {
@@ -130,33 +118,60 @@
       resize: vertical;
     }
 
+    button {
+      min-height: 48px;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--nubi-ink);
+      color: #fff;
+      font: 650 1rem/1.4 system-ui, sans-serif;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    #customerMonthLoad {
+      margin-top: 12px;
+    }
+
     .slots {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 11px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
       margin-top: 10px;
     }
 
-    .slot {
-      border: 2px solid #e5d4f2;
-      background: linear-gradient(180deg, #fff, #fff5fb);
+    .slot,
+    #slots button {
+      min-height: 60px;
       padding: 13px 8px;
+      border: 1px solid #d7bfd2;
       border-radius: 16px;
-      cursor: pointer;
+      background: #fff;
+      color: var(--nubi-ink);
       text-align: center;
-      color: #694a88;
       font-size: 15px;
     }
 
     .slot strong {
-      color: #d54a9d;
+      color: #8c3e70;
       font-size: 17px;
     }
 
-    .slot.selected {
-      border-color: #a678df;
-      background: linear-gradient(135deg, #ffdff0, #e9ddff);
-      box-shadow: 0 4px 14px rgba(166,120,223,.18);
+    .slot.selected,
+    #slots button.selected {
+      background: var(--nubi-ink);
+      color: #fff;
+      border-color: var(--nubi-ink);
+      box-shadow: 0 4px 14px #34233318;
+    }
+
+    .slot.selected strong {
+      color: #fff;
     }
 
     .slot:disabled {
@@ -168,54 +183,78 @@
       margin: 10px 0 0;
       color: #574566;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     .check {
       display: flex;
-      gap: 11px;
+      gap: 12px;
       align-items: flex-start;
       margin-top: 19px;
-      padding: 13px;
-      border-radius: 15px;
+      padding: 16px;
+      border-radius: 16px;
       background: #fff8fc;
-      border: 1px solid #f3d8e9;
+      border: 1px solid #f0dce9;
+    }
+
+    input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      min-height: 24px;
+      flex-shrink: 0;
+      accent-color: #8c3e70;
     }
 
     .check input {
-      width: auto;
-      margin-top: 4px;
-      transform: scale(1.25);
-      accent-color: #d950a2;
+      margin: 2px 0 0;
     }
 
     .check label {
       margin: 0;
-      font-weight: normal;
+      font-weight: 400;
       color: #574566;
-      line-height: 1.45;
+      line-height: 1.5;
+    }
+
+    .checkbox-row {
+      margin-top: 19px;
+    }
+
+    .checkbox-row label {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-weight: 400;
+    }
+
+    .checkbox-row input {
+      margin: 2px 0 0;
     }
 
     a {
-      color: #b353c8;
+      color: #8c3e70;
       font-weight: 700;
+      text-underline-offset: 3px;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--nubi-focus);
+      outline-offset: 4px;
     }
 
     button[type="submit"] {
       width: 100%;
       margin-top: 26px;
       padding: 16px;
-      border: 0;
-      border-radius: 18px;
-      background: linear-gradient(90deg, #ef67ad, #a978e8, #65bdf1);
+      background: var(--nubi-ink);
       color: #fff;
       font-size: 18px;
-      font-weight: 800;
-      box-shadow: 0 8px 18px rgba(171, 103, 200, .25);
-    }
-
-    button[type="submit"]:disabled {
-      opacity: .65;
+      font-weight: 750;
+      box-shadow: 0 8px 24px #34233318;
     }
 
     #message {
@@ -242,442 +281,484 @@
     .footer-note {
       text-align: center;
       margin-top: 18px;
-      color: #9a79b5;
-      font-size: 13px;
+      color: #786d76;
+      font-size: 14px;
     }
 
     @media (max-width: 480px) {
-      .logo {
-        font-size: 48px;
-      }
-
-      h1 {
-        font-size: 27px;
+      body {
+        padding: 16px 12px 32px;
       }
 
       .card {
-        padding: 20px 15px;
+        padding: 22px 18px;
+      }
+
+      #customerMonthLoad,
+      #submitButton {
+        width: 100%;
       }
     }
   </style>
 </head>
 
 <body>
-
-<div class="container">
-
-  <div class="brand">
-    <img src="nubi-logo.png" alt="Nubi Mainz" style="display:block;width:220px;max-width:80%;height:auto;margin:0 auto 10px;">
-    <div class="tagline">Make it cute ✨</div>
-  </div>
-
-  <div class="card">
-
-    <div class="title-box">
-      <h1>Platz reservieren 🎀</h1>
-      <div class="subtitle">
-        Dein kreativer Termin bei Nubi Mainz
-      </div>
+  <div class="container">
+    <div class="brand">
+      <img
+        src="nubi-logo.png"
+        alt="Nubi Mainz"
+        style="display:block;width:220px;max-width:80%;height:auto;margin:0 auto 10px;"
+      >
+      <div class="tagline">Make it cute ✨</div>
     </div>
 
-    <form id="bookingForm">
-
-      <label for="date">Dein Wunschtag *</label>
-      <input id="date" type="date" required>
-
-      <label>Uhrzeit *</label>
-      <div id="slots" class="slots">
-        Bitte zuerst ein Datum auswählen.
+    <div class="card">
+      <div class="title-box">
+        <h1>Platz reservieren 🎀</h1>
+        <div class="subtitle">
+          Dein kreativer Termin bei Nubi Mainz
+        </div>
       </div>
-      <p id="lateSlotNote" class="slot-note" hidden>
-        Beim Termin um 18:30 Uhr kannst du bis 20:00 Uhr gestalten, auch wenn der Laden regulär um 19:00 Uhr schließt.
-      </p>
 
-      <input id="time" type="hidden">
+      <form id="bookingForm">
+        <label for="date">Dein Wunschtag *</label>
+        <input id="date" type="date" required>
 
-      <label for="people">Personen *</label>
-      <select id="people" required>
-        <option value="">Bitte auswählen</option>
-        <option value="1">1 Person</option>
-        <option value="2">2 Personen</option>
-        <option value="3">3 Personen</option>
-        <option value="4">4 Personen</option>
-        <option value="5">5 Personen</option>
-        <option value="6">6 Personen</option>
-        <option value="7">7 Personen</option>
-        <option value="8">8 Personen</option>
-   <option value="9">9 Personen</option>
-<option value="10">10 Personen</option>   </select>
+        <label>Uhrzeit *</label>
+        <div id="slots" class="slots">
+          Bitte zuerst ein Datum auswählen.
+        </div>
 
-      <label for="name">Name *</label>
-      <input id="name" type="text" required>
+        <p id="lateSlotNote" class="slot-note" hidden>
+          Beim Termin um 18:30 Uhr kannst du bis 20:00 Uhr gestalten,
+          auch wenn der Laden regulär um 19:00 Uhr schließt.
+        </p>
 
-      <label for="email">E-Mail *</label>
-      <input id="email" type="email" required>
+        <input id="time" type="hidden">
 
-            <p class="slot-note">
-        Du möchtest eine Handyhülle gestalten? Schau vor deinem Besuch auf unserer <a href="https://www.nubimainz.de/startseite" target="_blank" rel="noopener noreferrer">Website</a> nach, ob dein Handymodell verfügbar ist.
-            </p>
+        <label for="people">Personen *</label>
+        <select id="people" required>
+          <option value="">Bitte auswählen</option>
+          <option value="1">1 Person</option>
+          <option value="2">2 Personen</option>
+          <option value="3">3 Personen</option>
+          <option value="4">4 Personen</option>
+          <option value="5">5 Personen</option>
+          <option value="6">6 Personen</option>
+          <option value="7">7 Personen</option>
+          <option value="8">8 Personen</option>
+          <option value="9">9 Personen</option>
+          <option value="10">10 Personen</option>
+        </select>
 
-      <div class="check">
-        <input id="safety" type="checkbox" required>
-        <label for="safety">
-          Ich habe die
-          <a href="https://www.nubimainz.de/allgemeine-sicherheitshinweise" target="_blank">
-            Sicherheits- &amp; Materialhinweise
-          </a>
-          gelesen und zur Kenntnis genommen.
-        </label>
-      </div>
-<div class="check">
-  <input id="spamChecked" type="checkbox" required>
-  <label for="spamChecked">
-    Ich prüfe nach der Reservierung auch meinen Spam-Ordner
-    auf die Bestätigungs-E-Mail.
-  </label>
-</div>
-    <div class="checkbox-row">
-  <label for="reviewConsent">
-    <input type="checkbox" id="reviewConsent">
-    Ich möchte nach meinem Besuch per E-Mail einen Link erhalten, um NUBI auf Google zu bewerten.
-  </label>
-    </div>  <button id="submitButton" type="submit">
-        Platz reservieren
-      </button>
+        <label for="name">Name *</label>
+        <input id="name" type="text" required>
 
-      <div id="message"></div>
+        <label for="email">E-Mail *</label>
+        <input id="email" type="email" required>
 
-    </form>
+        <p class="slot-note">
+          Du möchtest eine Handyhülle gestalten? Schau vor deinem Besuch auf
+          unserer
+          <a
+            href="https://www.nubimainz.de/startseite"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Website</a>
+          nach, ob dein Handymodell verfügbar ist.
+        </p>
+
+        <div class="check">
+          <input id="safety" type="checkbox" required>
+          <label for="safety">
+            Ich habe die
+            <a
+              href="https://www.nubimainz.de/allgemeine-sicherheitshinweise"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Sicherheits- &amp; Materialhinweise</a>
+            gelesen und zur Kenntnis genommen.
+          </label>
+        </div>
+
+        <div class="check">
+          <input id="spamChecked" type="checkbox" required>
+          <label for="spamChecked">
+            Ich prüfe nach der Reservierung auch meinen Spam-Ordner
+            auf die Bestätigungs-E-Mail.
+          </label>
+        </div>
+
+        <div class="checkbox-row">
+          <label for="reviewConsent">
+            <input type="checkbox" id="reviewConsent">
+            Ich möchte nach meinem Besuch per E-Mail einen Link erhalten,
+            um NUBI auf Google zu bewerten.
+          </label>
+        </div>
+
+        <button id="submitButton" type="submit">
+          Platz reservieren
+        </button>
+
+        <div id="message"></div>
+      </form>
+    </div>
+
+    <div class="footer-note">
+      🎀 Kreativ · Bunt · Einzigartig · Nubi Mainz
+    </div>
   </div>
 
-  <div class="footer-note">
-    🎀 Kreativ · Bunt · Einzigartig · Nubi Mainz
-  </div>
+  <script>
+    const dateInput = document.getElementById("date");
 
-</div>
-
-<script>
-  const dateInput = document.getElementById("date");
-
-  function aktualisiereMindestdatum() {
-    const teile = Object.fromEntries(
-      new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/Berlin",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-      }).formatToParts(new Date()).map(p => [p.type, p.value])
-    );
-
-    dateInput.min = `${teile.year}-${teile.month}-${teile.day}`;
-  }
-
-  aktualisiereMindestdatum();
-  dateInput.addEventListener("focus", aktualisiereMindestdatum);
-
-  const timeInput = document.getElementById("time");
-  const peopleSelect = document.getElementById("people");
-  const slotsElement = document.getElementById("slots");
-  const lateSlotNote = document.getElementById("lateSlotNote");
-  const form = document.getElementById("bookingForm");
-  const message = document.getElementById("message");
-  const submitButton = document.getElementById("submitButton");
-
-  function showMessage(text, type) {
-  message.textContent = text;
-  message.className = type;
-
-  if (type === "success") {
-    const box = document.createElement("div");
-    box.style.cssText = `
-      margin-top: 14px;
-      padding: 16px;
-      border: 1px solid #efbed4;
-      border-radius: 14px;
-      background: #fff0f6;
-      color: #833b60;
-      font-weight: 400;
-      line-height: 1.5;
-    `;
-
-    const title = document.createElement("strong");
-    title.textContent = "💌 Bestätigungs-E-Mail";
-
-    const hint = document.createElement("div");
-    hint.textContent =
-      "Bitte schau auch in deinem Spam-Ordner nach deiner Bestätigungs-E-Mail.";
-
-    box.append(title, hint);
-    message.appendChild(box);
-  }
-  }
-
-  function clearMessage() {
-    message.textContent = "";
-    message.className = "";
-  }
-
-  async function loadAvailability() {
-    clearMessage();
-    lateSlotNote.hidden = true;
-
-    const date = dateInput.value;
-
-    if (!date) return;
-
-    slotsElement.innerHTML = "Verfügbarkeit wird geladen …";
-    timeInput.value = "";
-
-    try {
-      const response = await fetch(
-        `/api/availability?date=${encodeURIComponent(date)}`
+    function aktualisiereMindestdatum() {
+      const teile = Object.fromEntries(
+        new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Europe/Berlin",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(new Date()).map(p => [p.type, p.value])
       );
 
-      const data = await response.json();
+      dateInput.min = `${teile.year}-${teile.month}-${teile.day}`;
+    }
 
-      if (!response.ok) {
-        throw new Error(data.error || "Fehler");
+    aktualisiereMindestdatum();
+    dateInput.addEventListener("focus", aktualisiereMindestdatum);
+
+    const timeInput = document.getElementById("time");
+    const peopleSelect = document.getElementById("people");
+    const slotsElement = document.getElementById("slots");
+    const lateSlotNote = document.getElementById("lateSlotNote");
+    const form = document.getElementById("bookingForm");
+    const message = document.getElementById("message");
+    const submitButton = document.getElementById("submitButton");
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = type;
+
+      if (type === "success") {
+        const box = document.createElement("div");
+        box.style.cssText = `
+          margin-top: 14px;
+          padding: 16px;
+          border: 1px solid #efbed4;
+          border-radius: 14px;
+          background: #fff0f6;
+          color: #833b60;
+          font-weight: 400;
+          line-height: 1.5;
+        `;
+
+        const title = document.createElement("strong");
+        title.textContent = "💌 Bestätigungs-E-Mail";
+
+        const hint = document.createElement("div");
+        hint.textContent =
+          "Bitte schau auch in deinem Spam-Ordner nach deiner Bestätigungs-E-Mail.";
+
+        box.append(title, hint);
+        message.appendChild(box);
+      }
+    }
+
+    function clearMessage() {
+      message.textContent = "";
+      message.className = "";
+    }
+
+    async function loadAvailability() {
+      clearMessage();
+      lateSlotNote.hidden = true;
+
+      const date = dateInput.value;
+
+      if (!date) return;
+
+      slotsElement.innerHTML = "Verfügbarkeit wird geladen …";
+      timeInput.value = "";
+
+      try {
+        const response = await fetch(
+          `/api/availability?date=${encodeURIComponent(date)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Fehler");
+        }
+
+        slotsElement.innerHTML = "";
+
+        if (!data.times || data.times.length === 0) {
+          slotsElement.innerHTML =
+            "An diesem Tag sind keine Termine verfügbar.";
+          return;
+        }
+
+        data.times.forEach(slot => {
+          const button = document.createElement("button");
+          const isLateSlot = slot.time === "18:30";
+          const displayTime = isLateSlot ? "18:30–20:00" : slot.time;
+
+          button.type = "button";
+          button.className = "slot";
+          button.dataset.time = slot.time;
+          button.dataset.remaining = slot.remaining;
+
+          button.innerHTML =
+            `<strong>${displayTime} Uhr</strong><br>
+             <small>${slot.remaining} von ${slot.capacity} Plätzen frei</small>`;
+
+          if (isLateSlot) {
+            lateSlotNote.hidden = false;
+            button.setAttribute("aria-describedby", lateSlotNote.id);
+          }
+
+          if (!slot.available) {
+            button.disabled = true;
+          }
+
+          button.addEventListener("click", () => {
+            document
+              .querySelectorAll(".slot")
+              .forEach(item => item.classList.remove("selected"));
+
+            button.classList.add("selected");
+            timeInput.value = slot.time;
+            updatePeopleOptions();
+          });
+
+          slotsElement.appendChild(button);
+        });
+      } catch (error) {
+        showMessage(
+          "Die Verfügbarkeit konnte nicht geladen werden.",
+          "error"
+        );
+      }
+    }
+
+    function updatePeopleOptions() {
+      const selected = document.querySelector(".slot.selected");
+      let remaining = 8;
+
+      if (selected) {
+        remaining = Number(selected.dataset.remaining);
       }
 
-      slotsElement.innerHTML = "";
+      Array.from(peopleSelect.options).forEach(option => {
+        if (!option.value) return;
+        option.disabled = Number(option.value) > remaining;
+      });
 
-      if (!data.times || data.times.length === 0) {
-        slotsElement.innerHTML =
-          "An diesem Tag sind keine Termine verfügbar.";
+      if (
+        peopleSelect.value &&
+        Number(peopleSelect.value) > remaining
+      ) {
+        peopleSelect.value = "";
+      }
+    }
+
+    dateInput.addEventListener("change", loadAvailability);
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      clearMessage();
+
+      if (!timeInput.value) {
+        showMessage("Bitte wähle eine Uhrzeit aus.", "error");
         return;
       }
 
-      data.times.forEach(slot => {
-        const button = document.createElement("button");
-        const isLateSlot = slot.time === "18:30";
-        const displayTime = isLateSlot ? "18:30–20:00" : slot.time;
+      const booking = {
+        date: dateInput.value,
+        time: timeInput.value,
+        persons: Number(peopleSelect.value),
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        note: "",
+        safetyConfirmed: document.getElementById("safety").checked,
+        reviewConsent: document.getElementById("reviewConsent").checked
+      };
 
-        button.type = "button";
-        button.className = "slot";
-        button.dataset.time = slot.time;
-        button.dataset.remaining = slot.remaining;
+      submitButton.disabled = true;
+      submitButton.textContent = "Reservierung wird gespeichert …";
 
-        button.innerHTML =
-          `<strong>${displayTime} Uhr</strong><br>
-           <small>${slot.remaining} von ${slot.capacity} Plätzen frei</small>`;
-
-        if (isLateSlot) {
-          lateSlotNote.hidden = false;
-          button.setAttribute("aria-describedby", lateSlotNote.id);
-        }
-
-        if (!slot.available) {
-          button.disabled = true;
-        }
-
-        button.addEventListener("click", () => {
-          document
-            .querySelectorAll(".slot")
-            .forEach(item => item.classList.remove("selected"));
-
-          button.classList.add("selected");
-          timeInput.value = slot.time;
-          updatePeopleOptions();
+      try {
+        const response = await fetch("/api/book", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(booking)
         });
 
-        slotsElement.appendChild(button);
-      });
+        const data = await response.json();
 
-    } catch (error) {
-      showMessage(
-        "Die Verfügbarkeit konnte nicht geladen werden.",
-        "error"
-      );
-    }
-  }
+        if (!response.ok) {
+          throw new Error(
+            data.error || "Reservierung konnte nicht gespeichert werden."
+          );
+        }
 
-  function updatePeopleOptions() {
-    const selected = document.querySelector(".slot.selected");
-    let remaining = 8;
+        form.reset();
+        timeInput.value = "";
 
-    if (selected) {
-      remaining = Number(selected.dataset.remaining);
-    }
-
-    Array.from(peopleSelect.options).forEach(option => {
-      if (!option.value) return;
-      option.disabled = Number(option.value) > remaining;
-    });
-
-    if (
-      peopleSelect.value &&
-      Number(peopleSelect.value) > remaining
-    ) {
-      peopleSelect.value = "";
-    }
-  }
-
-  dateInput.addEventListener("change", loadAvailability);
-
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    clearMessage();
-
-    if (!timeInput.value) {
-      showMessage("Bitte wähle eine Uhrzeit aus.", "error");
-      return;
-    }
-
-    const booking = {
-      date: dateInput.value,
-      time: timeInput.value,
-      persons: Number(peopleSelect.value),
-      name: document.getElementById("name").value.trim(),
-      email: document.getElementById("email").value.trim(),
-      note: "",
-
-          safetyConfirmed:
-                document.getElementById("safety").checked,
-      reviewConsent: document.getElementById("reviewConsent").checked
-    };
-
-    submitButton.disabled = true;
-    submitButton.textContent = "Reservierung wird gespeichert …";
-
-    try {
-      const response = await fetch("/api/book", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(booking)
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.error || "Reservierung konnte nicht gespeichert werden."
+        showMessage(
+          "🎀 Deine Reservierung wurde erfolgreich gespeichert. 💌 Bitte schau auch in deinem Spam-Ordner nach deiner Bestätigungs-E-Mail.",
+          "success"
         );
+      } catch (error) {
+        showMessage(error.message, "error");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Platz reservieren";
       }
+    });
+  </script>
 
-      form.reset();
-      timeInput.value = "";
+  <script>
+    (() => {
+      const dateField = document.getElementById("date");
+      const calendar = document.createElement("section");
 
-      showMessage(
-        "🎀 Deine Reservierung wurde erfolgreich gespeichert. 💌 Bitte schau auch in deinem Spam-Ordner nach deiner Bestätigungs-E-Mail.",
-        "success"
-      );
+      calendar.innerHTML = `
+        <h2>Freie Plätze im Monatsüberblick</h2>
+        <label for="customerMonth">
+          Für welchen Monat suchst du einen Termin?
+        </label>
+        <input id="customerMonth" type="month">
+        <button id="customerMonthLoad" type="button">
+          Freie Tage anzeigen
+        </button>
+        <p id="customerMonthMessage" role="status"></p>
+        <div
+          id="customerMonthDays"
+          style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:16px"
+        ></div>
+      `;
 
-    } catch (error) {
-      showMessage(error.message, "error");
+      dateField.labels[0].before(calendar);
 
-    } finally {
-      submitButton.disabled = false;
-      submitButton.textContent = "Platz reservieren";
-    }
-  });
-</script>
+      const monthInput = document.getElementById("customerMonth");
+      const loadButton = document.getElementById("customerMonthLoad");
+      const message = document.getElementById("customerMonthMessage");
+      const days = document.getElementById("customerMonthDays");
 
-<script>
-(() => {
-  const dateField = document.getElementById("date");
-  const calendar = document.createElement("section");
+      const labels = {
+        free: "Frei",
+        partial: "Teilweise belegt",
+        full: "Voll",
+        closed: "Gesperrt"
+      };
 
-  calendar.innerHTML = `
-    <h2>Freie Plätze im Monatsüberblick</h2>
-    <label for="customerMonth">Für welchen Monat suchst du einen Termin?</label>
-    <input id="customerMonth" type="month">
-    <button id="customerMonthLoad" type="button">Freie Tage anzeigen</button>
-    <p id="customerMonthMessage" role="status"></p>
-    <div id="customerMonthDays"
-         style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:16px">
-    </div>
-  `;
-  dateField.labels[0].before(calendar);
-
-  const monthInput = document.getElementById("customerMonth");
-  const loadButton = document.getElementById("customerMonthLoad");
-  const message = document.getElementById("customerMonthMessage");
-  const days = document.getElementById("customerMonthDays");
-
-  const labels = {
-    free: "Frei",
-    partial: "Teilweise belegt",
-    full: "Voll",
-    closed: "Gesperrt"
-  };
-  const dateLabel = new Intl.DateTimeFormat("de-DE", {
-    weekday: "short", day: "2-digit", month: "2-digit", timeZone: "UTC"
-  });
-
-  monthInput.min = dateField.min.slice(0, 7);
-  monthInput.value = monthInput.min;
-  let loadNumber = 0;
-
-  loadButton.addEventListener("click", async () => {
-    const month = monthInput.value;
-    if (!/^\d{4}-\d{2}$/.test(month) || month < monthInput.min) {
-      message.textContent = "Bitte wähle den aktuellen oder einen späteren Monat.";
-      return;
-    }
-
-    const currentLoad = ++loadNumber;
-        const [year, monthNumber] = month.split("-").map(Number);
-    const count = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
-    const dates = Array.from({ length: count }, (_, i) =>
-      `${month}-${String(i + 1).padStart(2, "0")}`
-    ).filter(date => date >= dateField.min);
-
-    days.replaceChildren();
-    message.textContent = "Verfügbarkeit wird geladen …";
-    let errors = 0;
-    let availableDays = 0;
-
-    for (let i = 0; i < dates.length; i += 5) {
-      const batch = dates.slice(i, i + 5);
-      const results = await Promise.all(batch.map(async date => {
-        try {
-          const response = await fetch(`/api/availability?date=${date}`, {
-            cache: "no-store"
-          });
-          if (!response.ok) return null;
-          const data = await response.json();
-                    return {
-            status: data.closed === true ? "closed" : data.dayStatus,
-            remaining: (data.times || []).reduce((sum, slot) => sum + slot.remaining, 0)
-          };
-        } catch {
-          return null;
-        }
-      }));
-
-                if (currentLoad !== loadNumber) return;
-
-      batch.forEach((date, index) => {
-        const { status, remaining } = results[index] || {};
-        const available = status === "free" || status === "partial";
-        if (!labels[status]) errors++;
-        if (available) availableDays++;
-
-        const button = document.createElement("button");
-        button.type = "button";
-        button.disabled = !available;
-                const text = available
-          ? `${remaining} ${remaining === 1 ? "Platz" : "Plätze"} frei`
-          : labels[status] || "Nicht verfügbar";
-        button.textContent = `${dateLabel.format(new Date(`${date}T12:00Z`))} · ${text}`;
-               button.addEventListener("click", () => {   dateField.value = date;
-          dateField.dispatchEvent(new Event("change", { bubbles: true }));
-          dateField.scrollIntoView({ block: "start" });
-        });
-        days.append(button);
+      const dateLabel = new Intl.DateTimeFormat("de-DE", {
+        weekday: "short",
+        day: "2-digit",
+        month: "2-digit",
+        timeZone: "UTC"
       });
-    }
 
-    message.textContent = errors
-      ? "Für einige Tage konnte die Verfügbarkeit nicht geladen werden."
-      : availableDays
-        ? "Tippe auf einen verfügbaren Tag, um die Uhrzeiten zu sehen."
-        : "Für diesen Monat gibt es keine buchbaren Termine.";
-  });
-})();
-</script>
+      monthInput.min = dateField.min.slice(0, 7);
+      monthInput.value = monthInput.min;
+
+      let loadNumber = 0;
+
+      loadButton.addEventListener("click", async () => {
+        const month = monthInput.value;
+
+        if (!/^\d{4}-\d{2}$/.test(month) || month < monthInput.min) {
+          message.textContent =
+            "Bitte wähle den aktuellen oder einen späteren Monat.";
+          return;
+        }
+
+        const currentLoad = ++loadNumber;
+        const [year, monthNumber] = month.split("-").map(Number);
+        const count = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+
+        const dates = Array.from({ length: count }, (_, i) =>
+          `${month}-${String(i + 1).padStart(2, "0")}`
+        ).filter(date => date >= dateField.min);
+
+        days.replaceChildren();
+        message.textContent = "Verfügbarkeit wird geladen …";
+
+        let errors = 0;
+        let availableDays = 0;
+
+        for (let i = 0; i < dates.length; i += 5) {
+          const batch = dates.slice(i, i + 5);
+
+          const results = await Promise.all(batch.map(async date => {
+            try {
+              const response = await fetch(
+                `/api/availability?date=${date}`,
+                { cache: "no-store" }
+              );
+
+              if (!response.ok) return null;
+
+              const data = await response.json();
+
+              return {
+                status: data.closed === true ? "closed" : data.dayStatus,
+                remaining: (data.times || []).reduce(
+                  (sum, slot) => sum + slot.remaining,
+                  0
+                )
+              };
+            } catch {
+              return null;
+            }
+          }));
+
+          if (currentLoad !== loadNumber) return;
+
+          batch.forEach((date, index) => {
+            const { status, remaining } = results[index] || {};
+            const available = status === "free" || status === "partial";
+
+            if (!labels[status]) errors++;
+            if (available) availableDays++;
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.disabled = !available;
+
+            const text = available
+              ? `${remaining} ${remaining === 1 ? "Platz" : "Plätze"} frei`
+              : labels[status] || "Nicht verfügbar";
+
+            button.textContent =
+              `${dateLabel.format(new Date(`${date}T12:00Z`))} · ${text}`;
+
+            button.addEventListener("click", () => {
+              dateField.value = date;
+              dateField.dispatchEvent(
+                new Event("change", { bubbles: true })
+              );
+              dateField.scrollIntoView({ block: "start" });
+            });
+
+            days.append(button);
+          });
+        }
+
+        message.textContent = errors
+          ? "Für einige Tage konnte die Verfügbarkeit nicht geladen werden."
+          : availableDays
+            ? "Tippe auf einen verfügbaren Tag, um die Uhrzeiten zu sehen."
+            : "Für diesen Monat gibt es keine buchbaren Termine.";
+      });
+    })();
+  </script>
 </body>
-</html>
 </html>
